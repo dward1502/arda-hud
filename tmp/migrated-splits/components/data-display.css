@@ -1,0 +1,183 @@
+
+.path-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lane-route-card__topline,
+.fitness-card__topline,
+.provider-card__header,
+.headroom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.lane-route-card__lane,
+.fitness-card__lane {
+  font-family: var(--title-font);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.74rem;
+  color: var(--accent-secondary);
+}
+
+.lane-route-card__provider,
+.fitness-card__provider,
+.headroom-provider-card__title {
+  font-family: var(--title-font);
+  letter-spacing: 0.04em;
+}
+
+.lane-route-card__model,
+.lane-route-card__reason {
+  display: block;
+  margin-top: 0.35rem;
+}
+
+.lane-route-card__model {
+  color: #8fe8ff;
+  font-size: 0.86rem;
+}
+
+.lane-route-card__reason {
+  margin-bottom: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+
+.fitness-card__metrics {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.55rem;
+}
+
+.fitness-card__metrics strong {
+  color: #8fe8ff;
+}
+
+
+.systems-detail-grid,
+.headroom-provider-list,
+.fitness-list,
+.provider-grid,
+.lane-route-list {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.systems-detail-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.systems-detail-block,
+.headroom-provider-card,
+.fitness-card,
+.provider-card,
+.lane-route-card {
+  padding: 0.85rem 0.95rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(10, 15, 24, 0.8);
+}
+
+.systems-detail-block__label,
+.lane-route-card__priority,
+.headroom-row__cap,
+.provider-card__latency,
+.fitness-card__metrics span {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.systems-chip-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.systems-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.9rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.78rem;
+}
+
+.systems-chip--idle {
+  border-color: rgba(255, 179, 71, 0.22);
+  color: #ffd28f;
+}
+
+.systems-chip--warn {
+  border-color: rgba(255, 51, 102, 0.24);
+  color: #ff86a7;
+}
+
+.systems-chip--accent {
+  border-color: rgba(0, 212, 255, 0.2);
+  color: #8fe8ff;
+}
+
+.hero-strip {}
+
+.hero-strip__status {}
+
+.hero-strip__value {}
+
+.hero-strip__metrics {}
+
+.source-refresh-affordance {}
+
+.source-refresh-affordance--read_only {}
+
+.source-refresh-affordance--projection_refresh_only {}
+
+.source-refresh-affordance--approval_required {}
+
+.source-refresh-affordance-card {}
+
+.source-refresh-affordance-card__header {}
+
+.source-refresh-affordance-card__header > div {}
+
+.source-refresh-affordance-card__header strong {}
+
+.source-refresh-affordance-card small {}
+
+.source-refresh-affordance-card__command {}
+
+.source-refresh-affordance-card__command {}
+
+.source-refresh-affordance-card p {}
+
+.source-provenance-mini-list {}
+
+.source-provenance-mini-list > span {}
+
+.document-list__item {}
+
+.document-list {}
+
+.document-list.compact {}
+
+.document-list__item {}
+
+.document-list__item p {}
+
+.line-list {}
+
+.line-list__row {}
+
+.line-list__row:last-child {}
+
+.hero-strip__metrics {}
+
+

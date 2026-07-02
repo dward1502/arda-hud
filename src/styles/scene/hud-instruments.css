@@ -1,0 +1,271 @@
+
+.hud-instrument {
+  --hud-color: #5defff;
+  display: grid;
+  width: 10.4rem;
+  aspect-ratio: 1.72;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.24rem;
+  border: 1px solid color-mix(in srgb, var(--hud-color) 42%, transparent);
+  border-radius: 0.28rem;
+  background:
+    linear-gradient(180deg, rgba(2, 10, 16, 0.9), rgba(2, 5, 10, 0.96)),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 5px);
+  padding: 0.42rem;
+  color: var(--hud-color);
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 -1.2rem 2rem rgba(0, 0, 0, 0.36),
+    0 0 1.25rem color-mix(in srgb, var(--hud-color) 18%, transparent);
+}
+
+.hud-instrument--desk_surface {
+  width: 7.8rem;
+  aspect-ratio: 1.35;
+}
+
+.hud-instrument--cyan {
+  --hud-color: #5defff;
+}
+
+.hud-instrument--violet {
+  --hud-color: #b98cff;
+}
+
+.hud-instrument--gold {
+  --hud-color: #ffd37a;
+}
+
+.hud-instrument--mint {
+  --hud-color: #8cffc7;
+}
+
+.hud-instrument--rose {
+  --hud-color: #ffa6d9;
+}
+
+.hud-instrument__header,
+.hud-instrument__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.hud-instrument__header span,
+.hud-instrument__header b,
+.hud-instrument__header strong {
+  display: block;
+}
+
+.hud-instrument__header b {
+  color: color-mix(in srgb, var(--hud-color) 72%, white);
+  font: 800 0.42rem/1 var(--body-font);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.hud-instrument__header strong {
+  overflow: hidden;
+  max-width: 7.8rem;
+  margin-top: 0.16rem;
+  color: #f3feff;
+  font: 800 0.62rem/1 var(--body-font);
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-instrument__header i {
+  display: grid;
+  min-width: 1.55rem;
+  height: 1.15rem;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--hud-color) 45%, transparent);
+  border-radius: 0.18rem;
+  background: color-mix(in srgb, var(--hud-color) 12%, transparent);
+  color: #ffffff;
+  font: 900 0.42rem/1 var(--body-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hud-instrument__scope {
+  width: 100%;
+  min-height: 0;
+  color: var(--hud-color);
+  filter: drop-shadow(0 0 0.4rem color-mix(in srgb, var(--hud-color) 42%, transparent));
+}
+
+.hud-instrument__ring,
+.hud-instrument__axis,
+.hud-instrument__link,
+.hud-instrument__sweep {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+
+.hud-instrument__ring {
+  stroke-width: 0.7;
+  opacity: 0.56;
+}
+
+.hud-instrument__ring--1 {
+  stroke-dasharray: 5 4;
+  opacity: 0.38;
+}
+
+.hud-instrument__ring--2 {
+  stroke-dasharray: 1.2 5;
+  opacity: 0.5;
+}
+
+.hud-instrument__axis {
+  stroke-width: 0.35;
+  opacity: 0.28;
+}
+
+.hud-instrument__link {
+  stroke-width: 0.55;
+  opacity: 0.46;
+}
+
+.hud-instrument__sweep {
+  stroke-width: 2.2;
+  opacity: 0.7;
+}
+
+.hud-instrument__node circle {
+  fill: currentColor;
+  opacity: 0.86;
+}
+
+.hud-instrument__node circle + circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.7;
+  opacity: 0.42;
+}
+
+.hud-instrument__node--warn {
+  color: #ffd37a;
+}
+
+.hud-instrument__node--alert {
+  color: #ff5f8d;
+}
+
+.hud-instrument__node--dim {
+  opacity: 0.38;
+}
+
+.hud-instrument__status {
+  border: 1px solid color-mix(in srgb, var(--hud-color) 34%, transparent);
+  border-radius: 999px;
+  padding: 0.16rem 0.36rem;
+  color: #f5feff;
+  font: 900 0.42rem/1 var(--body-font);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hud-instrument__status--watch {
+  color: #ffd37a;
+}
+
+.hud-instrument__status--external {
+  color: #d8c1ff;
+}
+
+.hud-instrument__status--offline {
+  color: #ff8aae;
+}
+
+.hud-instrument__pips {
+  display: inline-flex;
+  gap: 0.18rem;
+}
+
+.hud-instrument__pips i {
+  display: block;
+  width: 0.24rem;
+  height: 0.24rem;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.42;
+}
+
+.hud-instrument__pips i:nth-child(-n+3) {
+  opacity: 0.9;
+}
+
+
+.control-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, rgba(20, 32, 48, 0.8), rgba(10, 18, 28, 0.9));
+  color: rgba(180, 210, 240, 0.7);
+  cursor: pointer;
+  transition: all 150ms ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 var(--space-1) var(--space-2) rgba(0, 0, 0, 0.3);
+}
+.control-icon--derived {
+  border-color: rgba(255, 215, 0, 0.6);
+  color: #ffd54f;
+}
+.control-icon--derived.control-icon--loading {
+  opacity: 0.6;
+}
+
+.control-icon--hermes {
+  border-color: rgba(168, 85, 247, 0.68);
+  color: #d8b4fe;
+  background: linear-gradient(180deg, rgba(70, 35, 120, 0.82), rgba(25, 18, 42, 0.95));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 1.1rem rgba(168, 85, 247, 0.2);
+}
+
+.control-icon--hermes:hover {
+  border-color: #d8b4fe;
+  color: #f3e8ff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 1.4rem rgba(168, 85, 247, 0.36);
+}
+
+.control-icon:hover {
+  background: linear-gradient(180deg, rgba(30, 48, 72, 0.9), rgba(15, 28, 42, 0.95));
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 var(--space-2) var(--space-4) rgba(0, 0, 0, 0.4),
+    0 0 var(--space-6) rgba(0, 212, 255, 0.15);
+}
+
+.control-icon:active {
+  transform: translateY(0);
+  box-shadow: 
+    inset 0 var(--space-1) var(--space-2) rgba(0, 0, 0, 0.3),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.control-icon--danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 var(--space-2) var(--space-4) rgba(0, 0, 0, 0.4),
+    0 0 var(--space-6) rgba(255, 51, 102, 0.2);
+}

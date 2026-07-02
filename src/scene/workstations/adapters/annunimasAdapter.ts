@@ -1,5 +1,8 @@
 // sigil: REPAIR
-import type { ArdaBundle, JsonRecord } from '../../../lib/ardaSource'
+import type {
+  ArdaBundle,
+  JsonRecord,
+} from '../../../lib/ardaSource'
 import {
   createEmptyFleetViewModel,
   sourceRef,
@@ -7,6 +10,7 @@ import {
   type FleetLaneHeadroomViewModel,
   type FleetLaneOwnershipViewModel,
   type FleetProviderModel,
+  type FleetProviderTier,
   type FleetProviderViewModel,
   type FleetViewModel,
   type WorkstationMetric,
@@ -97,7 +101,7 @@ function getRoutableProviders(bundle: ArdaBundle): FleetProviderViewModel[] {
     return charonProviders.map((provider) => ({
       providerId: getString(provider.id, 'unknown'),
       providerName: getString(provider.name, getString(provider.id, 'unknown')),
-      accessTier: getString(provider.access_tier, 'unknown'),
+      accessTier: provider.access_tier as FleetProviderTier,
       qualityBand: getString(provider.quality_band, 'unknown'),
       enabled: getBoolean(provider.enabled, false),
       healthy: getBoolean(provider.healthy, false),
@@ -265,6 +269,9 @@ export function createAnnunimasFleetViewModel(bundle: ArdaBundle): FleetViewMode
         description: 'Reload ARDA source projections before making routing claims.',
       },
     ],
+    previewKinds: [],
+    focusedCapabilities: [],
+    rawDisclosure: false,
     providers,
     laneOwnership: getLaneOwnership(bundle),
     laneHeadroom: getLaneHeadroom(bundle, providers),

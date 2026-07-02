@@ -1,0 +1,16 @@
+.module-card {
+  position: relative;
+  padding: 1.125rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-strong) 84%, transparent), color-mix(in srgb, var(--surface) 94%, transparent)),
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--accent) 7%, transparent), transparent 28%);
+  backdrop-filter: blur(1.375rem);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.arda-layout__rail {}
+
+

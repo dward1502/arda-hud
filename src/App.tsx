@@ -249,6 +249,19 @@ const BOARDROOM_MONITOR_OPTIONS = [
 
 
 
+export type WorkstationModuleRole = 'default' | 'focused'
+
+export const WORKSTATION_FOCUSED_ZONES = new Set([
+  'systems_health',
+  'routing_health',
+  'sovereign_world',
+])
+
+export function buildWorkstationModuleRole(zoneId: string | null): WorkstationModuleRole {
+  if (!zoneId) return 'default'
+  return WORKSTATION_FOCUSED_ZONES.has(zoneId) ? 'focused' : 'default'
+}
+
 function isDerivedRecord(record: JsonRecord | null): boolean {
   return typeof record?.authority === 'string' && record.authority.startsWith('arda_derived')
 }
@@ -1734,12 +1747,15 @@ export default function App() {
       ),
     },
   }
-  const moduleTitles = Object.fromEntries(
-    (Object.entries(moduleRegistry) as Array<[ModuleId, { title: string; node: ReactNode }]>).map(([id, config]) => [id, config.title]),
-  ) as Record<ModuleId, string>
-  const panelLayout: ModuleId[] = panelModeKey === 'settings'
-    ? ['settings']
-    : sectionToPanelLayout(panelModeKey ?? activeSectionId)
+
+  const moduleTitles = useMemo(
+    () =>
+      Object.fromEntries(
+        (Object.entries(moduleRegistry) as Array<[ModuleId, { title: string; node: ReactNode }]>).map(([id, config]) => [id, config.title]),
+      ) as Record<ModuleId, string>,
+    [moduleRegistry],
+  )
+  const panelLayout: ModuleId[] = sectionToPanelLayout(panelModeKey ?? activeSectionId)
   const activePanelModules = panelLayout.map((moduleId) => ({
     id: moduleId,
     title: moduleRegistry[moduleId].title,

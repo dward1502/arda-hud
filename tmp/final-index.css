@@ -1,0 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+@import "./styles/foundation/tokens.css";
+@import "./styles/foundation/themes.css";
+@import "./styles/foundation/keyframes.css";
+@import "./styles/foundation/base.css";
+@import "./styles/foundation/utilities.css";
+
+@source "./**/*.{ts,tsx,html}";

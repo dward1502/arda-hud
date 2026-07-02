@@ -20,6 +20,7 @@ export interface WorkstationSourceRef {
   freshness: {
     status: SourceFreshnessStatus
     timestamp?: string | null
+    provenanceClause?: string
   }
 }
 
@@ -27,11 +28,11 @@ export interface WorkstationActionDescriptor {
   id: string
   label: string
   safety: ActionSafetyClass
-  description?: string
   command?: string
+  description?: string
 }
 
-export interface BaseWorkstationViewModel {
+export interface ViewModelPreludeContext {
   roleId: WorkstationRoleId
   title: string
   status: WorkstationStatus
@@ -40,6 +41,22 @@ export interface BaseWorkstationViewModel {
   sources: WorkstationSourceRef[]
   actions: WorkstationActionDescriptor[]
 }
+
+export interface ViewModelFocusedContext {
+  previewKinds: string[]
+  focusedCapabilities: string[]
+  rawDisclosure: boolean
+  purpose?: string
+  operatorQuestion?: string
+}
+
+export interface ViewModelProvenanceClauseBag {
+  provenanceClause?: string
+  queueToDecisionEvidence?: string
+  sourceToMissingProjectionReason?: string
+}
+
+export type FleetProviderTier = 'local' | 'cloud' | 'operator_projection'
 
 export interface FleetProviderModel {
   id: string
@@ -52,7 +69,7 @@ export interface FleetProviderModel {
 export interface FleetProviderViewModel {
   providerId: string
   providerName: string
-  accessTier: string
+  accessTier: FleetProviderTier
   qualityBand: string
   enabled: boolean
   healthy: boolean
@@ -86,7 +103,7 @@ export interface FleetLaneFitnessViewModel {
   failureCount: number
 }
 
-export interface FleetViewModel extends BaseWorkstationViewModel {
+export interface FleetViewModel extends ViewModelPreludeContext, ViewModelFocusedContext, ViewModelProvenanceClauseBag {
   roleId: 'fleet'
   providers: FleetProviderViewModel[]
   laneOwnership: FleetLaneOwnershipViewModel[]
@@ -94,24 +111,35 @@ export interface FleetViewModel extends BaseWorkstationViewModel {
   laneFitness: FleetLaneFitnessViewModel[]
 }
 
-export interface WorkViewModel extends BaseWorkstationViewModel {
+export interface WorkViewModel extends ViewModelPreludeContext, ViewModelFocusedContext, ViewModelProvenanceClauseBag {
   roleId: 'work'
+  queueToDecisionEvidence?: string
+  dryRunAvailability?: boolean
 }
 
-export interface DecisionViewModel extends BaseWorkstationViewModel {
+export interface DecisionViewModel extends ViewModelPreludeContext, ViewModelFocusedContext, ViewModelProvenanceClauseBag {
   roleId: 'decisions'
+  approvalPacketsPending?: number
+  oldestPendingWaitMs?: number | null
 }
 
-export interface KnowledgeViewModel extends BaseWorkstationViewModel {
+export interface KnowledgeViewModel extends ViewModelPreludeContext, ViewModelFocusedContext, ViewModelProvenanceClauseBag {
   roleId: 'knowledge'
+  staleProjectionCount?: number
+  missingProjectionReasons?: string[]
+  mediaDocsAvailable?: boolean
 }
 
-export interface EvidenceViewModel extends BaseWorkstationViewModel {
+export interface EvidenceViewModel extends ViewModelPreludeContext, ViewModelFocusedContext, ViewModelProvenanceClauseBag {
   roleId: 'evidence'
+  sourceToMissingProjectionReason?: string
 }
 
-export interface SettingsViewModel extends BaseWorkstationViewModel {
+export interface SettingsViewModel extends ViewModelPreludeContext, ViewModelFocusedContext, ViewModelProvenanceClauseBag {
   roleId: 'settings'
+  adapterProfileCurrent?: string
+  slotAssignmentMode?: string
+  exportImportAvailable?: boolean
 }
 
 export type WorkstationViewModel =
@@ -127,7 +155,11 @@ function missingSource(id: string, label: string, path?: string): WorkstationSou
     id,
     label,
     path,
-    freshness: { status: 'missing' },
+    freshness: {
+      status: 'missing',
+      timestamp: null,
+      provenanceClause: path ? `projection unavailable: ${path}.` : 'projection unavailable.',
+    },
   }
 }
 
@@ -137,16 +169,21 @@ export function sourceRef(
   status: SourceFreshnessStatus,
   timestamp?: string | null,
   path?: string,
+  provenanceClause?: string,
 ): WorkstationSourceRef {
   return {
     id,
     label,
     path,
-    freshness: { status, timestamp: timestamp ?? null },
+    freshness: {
+      status,
+      timestamp: timestamp ?? null,
+      provenanceClause: provenanceClause ?? missingSource(id, label, path).freshness.provenanceClause,
+    },
   }
 }
 
-function emptyBase(roleId: WorkstationRoleId, title: string, summary: string[], sources: WorkstationSourceRef[]): BaseWorkstationViewModel {
+function emptyBase(roleId: WorkstationRoleId, title: string, summary: string[], sources: WorkstationSourceRef[]): ViewModelPreludeContext {
   return {
     roleId,
     title,
@@ -165,6 +202,13 @@ export function createEmptyFleetViewModel(summary = ['Fleet projection unavailab
       missingSource('charon_router', 'Charon Router', 'core/state/charon_router.json'),
     ]),
     roleId: 'fleet',
+    title: 'Fleet',
+    purpose: 'Fleet projection unavailable.',
+    operatorQuestion: 'Which providers, routes, and lanes are healthy and available?',
+    previewKinds: [],
+    focusedCapabilities: [],
+    rawDisclosure: false,
+    provenanceClause: 'fleet model empty because Annunimas projection data was missing.',
     providers: [],
     laneOwnership: [],
     laneHeadroom: [],
@@ -172,48 +216,89 @@ export function createEmptyFleetViewModel(summary = ['Fleet projection unavailab
   }
 }
 
-export function createEmptyWorkViewModel(): WorkViewModel {
+export function createEmptyWorkViewModel(summary = ['Work queue projection unavailable.']): WorkViewModel {
   return {
-    ...emptyBase('work', 'Work', ['Work queue projection unavailable.'], [
+    ...emptyBase('work', 'Work', summary, [
       missingSource('queue_active', 'Queue Active', 'core/state/queue_active.json'),
     ]),
     roleId: 'work',
+    title: 'Work',
+    purpose: 'Work queue projection unavailable.',
+    operatorQuestion: 'What work is active, blocked, scheduled, or owned right now?',
+    previewKinds: [],
+    focusedCapabilities: [],
+    rawDisclosure: false,
+    queueToDecisionEvidence: 'none',
+    dryRunAvailability: false,
   }
 }
 
-export function createEmptyDecisionViewModel(): DecisionViewModel {
+export function createEmptyDecisionViewModel(summary = ['Decision gate projection unavailable.']): DecisionViewModel {
   return {
-    ...emptyBase('decisions', 'Decisions', ['Decision gate projection unavailable.'], [
+    ...emptyBase('decisions', 'Decisions', summary, [
       missingSource('human_augmentation_runtime', 'Human Augmentation Runtime', 'core/state/human_augmentation_runtime.json'),
     ]),
     roleId: 'decisions',
+    title: 'Decisions',
+    purpose: 'Decision gate projection unavailable.',
+    operatorQuestion: 'What governed actions are waiting for operator judgment?',
+    previewKinds: [],
+    focusedCapabilities: [],
+    rawDisclosure: false,
+    approvalPacketsPending: 0,
+    oldestPendingWaitMs: null,
   }
 }
 
-export function createEmptyKnowledgeViewModel(): KnowledgeViewModel {
+export function createEmptyKnowledgeViewModel(summary = ['Knowledge projection unavailable.']): KnowledgeViewModel {
   return {
-    ...emptyBase('knowledge', 'Knowledge', ['Knowledge projection unavailable.'], [
+    ...emptyBase('knowledge', 'Knowledge', summary, [
       missingSource('knowledge_triage', 'Knowledge Triage', 'core/projects/athena/knowledge_triage.jsonl'),
     ]),
     roleId: 'knowledge',
+    title: 'Knowledge',
+    purpose: 'Knowledge projection unavailable.',
+    operatorQuestion: 'Which sources, memories, and citations are fresh, stale, or contested?',
+    previewKinds: [],
+    focusedCapabilities: [],
+    rawDisclosure: false,
+    staleProjectionCount: 0,
+    missingProjectionReasons: [],
+    mediaDocsAvailable: false,
   }
 }
 
-export function createEmptyEvidenceViewModel(): EvidenceViewModel {
+export function createEmptyEvidenceViewModel(summary = ['Evidence projection unavailable.']): EvidenceViewModel {
   return {
-    ...emptyBase('evidence', 'Evidence', ['Evidence projection unavailable.'], [
+    ...emptyBase('evidence', 'Evidence', summary, [
       missingSource('source_provenance', 'Source Provenance'),
     ]),
     roleId: 'evidence',
+    title: 'Evidence',
+    purpose: 'Evidence projection unavailable.',
+    operatorQuestion: 'What supported or missing evidence backs current claims?',
+    previewKinds: [],
+    focusedCapabilities: [],
+    rawDisclosure: false,
+    sourceToMissingProjectionReason: 'source projection unavailable because evidence data was missing.',
   }
 }
 
-export function createEmptySettingsViewModel(): SettingsViewModel {
+export function createEmptySettingsViewModel(summary = ['Settings projection unavailable.']): SettingsViewModel {
   return {
-    ...emptyBase('settings', 'Settings', ['Settings projection unavailable.'], [
+    ...emptyBase('settings', 'Settings', summary, [
       missingSource('runtime_settings', 'Runtime Settings', 'core/state/runtime_settings.json'),
     ]),
     roleId: 'settings',
+    title: 'Settings',
+    purpose: 'Settings projection unavailable.',
+    operatorQuestion: 'How is this surface configured, assigned, and connected?',
+    previewKinds: [],
+    focusedCapabilities: [],
+    rawDisclosure: true,
+    adapterProfileCurrent: 'unknown',
+    slotAssignmentMode: 'unknown',
+    exportImportAvailable: false,
   }
 }
 

@@ -34,4 +34,16 @@ describe('workstationRoles', () => {
       expect(role.defaultPresentationModes).toContain('in_scene')
     }
   })
+
+  it('carries defining role metadata for implementation and UX authoring', () => {
+    for (const role of WORKSTATION_ROLE_DEFINITIONS) {
+      expect(role.description).toBeTruthy()
+      expect(role.purpose).toBeTruthy()
+      expect(role.operatorQuestion).toBeTruthy()
+      expect(role.previewKinds.length).toBeGreaterThan(0)
+      expect(role.focusedCapabilities.length).toBeGreaterThan(0)
+      expect(role.previewKinds.every((kind) => typeof kind === 'string' && kind.length > 0)).toBe(true)
+      expect(role.focusedCapabilities.every((capability) => typeof capability === 'string' && capability.length > 0)).toBe(true)
+    }
+  })
 })

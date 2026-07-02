@@ -149,16 +149,34 @@ function provenanceForLayout(
   }
 }
 
+const ROLE_WIDGET_FAMILIES = new Set(['fleet', 'systems_health', 'routing_health', 'sovereign_world'])
+
+function roleFallbackWidgetsForRole(role: string | undefined): BoardroomSurfaceWidget[] {
+  const family = ROLE_WIDGET_FAMILIES.has(role ?? '') ? 'fleet' : 'generic'
+  if (family !== 'fleet') return []
+
+  return [
+    { id: 'role.fleet.status_grid', kind: 'status_grid', title: 'Live fleet status', data_binding: `${role ?? 'fleet'}.live_status`, grid_area: 'main' },
+    { id: 'role.fleet.sparkline', kind: 'sparkline', title: 'Route latency', data_binding: `${role ?? 'fleet'}.route_latency`, grid_area: 'main' },
+    { id: 'role.fleet.providers', kind: 'particle_stream', title: 'Provider bars', data_binding: `${role ?? 'fleet'}.providers`, grid_area: 'main' },
+    { id: 'role.fleet.freshness', kind: 'agent_comms', title: 'Source freshness', data_binding: `${role ?? 'fleet'}.source_freshness`, grid_area: 'main' },
+  ]
+}
+
 export function deriveBoardroomSurfacePreviewModel({
   title,
   layout,
   sourceProvenance,
+  sourceZoneId,
 }: {
   title: string
   layout: BoardroomSurfaceLayout
   sourceProvenance?: ArdaSourceProvenance[]
+  sourceZoneId?: string
 }): BoardroomSurfacePreviewModel {
-  const widgets = layout.preview.widgets.map((widget) => ({
+  const roleFallbackWidgets = roleFallbackWidgetsForRole(sourceZoneId)
+  const widgetSource = roleFallbackWidgets.length > 0 ? roleFallbackWidgets : layout.preview.widgets
+  const widgets = widgetSource.map((widget) => ({
     id: widget.id,
     kind: widget.kind,
     title: widget.title,
@@ -179,7 +197,11 @@ export function deriveBoardroomSurfacePreviewModel({
       ? 'attention'
       : layout.adapter_type === 'service_embed' || layout.adapter_type === 'external_url'
         ? 'external'
-        : 'nominal'
+        : roleFallbackWidgets.length > 0
+          ? !layout.enabled
+            ? 'disabled'
+            : 'nominal'
+          : 'nominal'
 
   return {
     title,

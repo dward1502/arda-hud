@@ -1,0 +1,147 @@
+
+.hermes-dashboard-embed {
+  position: relative;
+  min-height: clamp(32rem, 68vh, 54rem);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border: 0.0625rem solid rgba(123, 241, 255, 0.14);
+  border-radius: 1rem;
+  background: rgba(2, 8, 14, 0.86);
+}
+
+.hermes-dashboard-embed__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 0.0625rem solid rgba(123, 241, 255, 0.12);
+  background: rgba(7, 17, 26, 0.82);
+}
+
+.hermes-dashboard-embed__status strong {
+  display: block;
+  color: rgba(242, 249, 255, 0.95);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hermes-dashboard-embed__status p {
+  margin: 0.2rem 0 0;
+  color: rgba(200, 235, 255, 0.62);
+  font-size: 0.72rem;
+}
+
+.hermes-dashboard-embed__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.hermes-dashboard-embed__chips span {
+  max-width: min(32rem, 100%);
+  overflow: hidden;
+  border: 0.0625rem solid rgba(123, 241, 255, 0.16);
+  border-radius: 999rem;
+  padding: 0.2rem 0.45rem;
+  color: rgba(214, 239, 255, 0.72);
+  font-size: 0.68rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hermes-dashboard-embed__status[data-state="ready"] strong {
+  color: rgba(159, 245, 206, 0.95);
+}
+
+.hermes-dashboard-embed__status[data-state="error"] strong {
+  color: rgba(255, 180, 160, 0.95);
+}
+
+.hermes-dashboard-embed__actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.5rem;
+}
+
+.hermes-dashboard-embed__frame {
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  border: 0;
+  background: #05070b;
+}
+
+.hermes-dashboard-embed__overlay {
+  position: absolute;
+  inset: 3.7rem 0 0;
+  display: grid;
+  place-content: center;
+  gap: 0.35rem;
+  padding: 2rem;
+  text-align: center;
+  background: radial-gradient(circle at center, rgba(19, 42, 58, 0.88), rgba(2, 8, 14, 0.96));
+  color: rgba(226, 242, 255, 0.9);
+}
+
+.hermes-dashboard-embed__overlay p {
+  max-width: 42rem;
+  margin: 0;
+  color: rgba(200, 235, 255, 0.7);
+}
+
+.hermes-dashboard-embed__details {
+  margin-top: 1rem;
+  color: rgba(214, 239, 255, 0.8);
+}
+
+.hermes-dashboard-embed__details summary {
+  cursor: pointer;
+  color: rgba(123, 241, 255, 0.82);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.presence-block {}
+
+.overview-grid {}
+
+.overview-callout {}
+
+.overview-callout__label {}
+
+.agent-grid {}
+
+.headroom-provider-card__rows {}
+
+.headroom-row__label {}
+
+.headroom-row__bar {}
+
+.headroom-row__fill {}
+
+.headroom-row__value {}
+
+.provider-grid {}
+
+.provider-card__header strong {}
+
+.provider-card__latency {}
+
+.presence-ledger-status {}
+
+.presence-ledger-status__detail {}
+
+.presence-ledger-status__label {}
+
+.presence-ledger-status__detail {}
+
+.presence-ledger-status--fresh {}
+
+.presence-ledger-status--fallback {}
+
+
