@@ -1683,13 +1683,14 @@ export default function App() {
           viewMode={viewMode}
           themeOptions={THEMES}
           monitorAssignments={BOARDROOM_SCENE_SLOT_IDS.map((slotId) => {
-            const sourceZoneId = boardroomSceneSlotAssignments[slotId]
+          const sourceZoneId = boardroomSceneSlotAssignments[slotId]
+          const roleProfile = BOARDROOM_WORKSTATION_ROLE_PROFILES.find((profile) => profile.source_zone_id === sourceZoneId) ?? null
             const adapter = getSurfaceAdapterManifest(sourceZoneId)
             const surfaceLayout = boardroomSurfaceLayouts[slotId]
             const isMonitor = BOARDROOM_MONITOR_SLOT_IDS.includes(slotId as typeof BOARDROOM_MONITOR_SLOT_IDS[number])
             return {
               slot: slotId,
-              label: sceneSlotAssignmentOptions.find((option) => option.id === sourceZoneId)?.label ?? sourceZoneId,
+              label: sceneSlotAssignmentOptions.find((option) => option.id === sourceZoneId)?.label ?? slotId,
               sourceZoneId,
               componentId: adapter?.id ?? `${sourceZoneId}_workstation`,
               role: isMonitor ? 'upper_monitor' as const : 'desk_surface' as const,
@@ -2473,7 +2474,7 @@ export default function App() {
       {error ? <div className="arda-error">{error}</div> : null}
       {isLoading && !bundle ? <div className="arda-loading">Loading core-state bundle...</div> : null}
 
-      <nav className="operating-surface-rail" aria-label="ARDA operating surface navigation">
+      {/* <nav className="operating-surface-rail" aria-label="ARDA operating surface navigation">
         <div className="operating-surface-rail__brief">
           <span className="operating-surface-rail__eyebrow">Operating Surface</span>
           <strong>Now: {nowReport?.status ?? 'loading'}</strong>
@@ -2517,7 +2518,7 @@ export default function App() {
             )
           })}
         </div>
-      </nav>
+      </nav> */}
 
       {viewMode === 'boardroom' ? (
         <>

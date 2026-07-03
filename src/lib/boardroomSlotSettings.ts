@@ -446,7 +446,8 @@ export function documentFromAssignments(
     updated_at_utc: updatedAtUtc,
     assignments: BOARDROOM_SCENE_SLOT_IDS.map((slotId) => {
       const fallback = DEFAULT_ASSIGNMENT_METADATA[slotId]
-      const sourceZoneId = assignments[slotId] || fallback.source_zone_id
+      const rawSourceZoneId = assignments[slotId]
+      const sourceZoneId = typeof rawSourceZoneId === 'string' && rawSourceZoneId.length > 0 ? rawSourceZoneId : fallback.source_zone_id
       const roleId = inferBoardroomRoleId(sourceZoneId) ?? undefined
       const profile = resolveAssignmentProfile(sourceZoneId)
       const existing = baseDocument?.assignments.find((assignment) => assignment.slot_id === slotId)
@@ -467,6 +468,29 @@ export function documentFromAssignments(
         presentation_modes: profile?.presentation_modes ?? fallback.presentation_modes,
         surface_layout: createDefaultSurfaceLayout(slotId, sourceZoneId, profile?.component_id ?? fallback.component_id),
         updated_at_utc: updatedAtUtc,
+      }
+    }),
+  }
+}
+
+export function normalizeLegacyAssignments(document: BoardroomSlotSettingsDocument | null | undefined): BoardroomSlotSettingsDocument {
+  const base = document ?? createDefaultBoardroomSlotSettings()
+  return {
+    ...base,
+    assignments: base.assignments.map((assignment) => {
+      const roleId = assignment.role_id ?? inferBoardroomRoleId(assignment.source_zone_id) ?? undefined
+      const profile = resolveAssignmentProfile(assignment.source_zone_id)
+      const fallback = DEFAULT_ASSIGNMENT_METADATA[assignment.slot_id]
+      const componentId = typeof assignment.component_id === 'string' && assignment.component_id.length > 0 ? assignment.component_id : profile?.component_id ?? fallback.component_id
+      return {
+        ...assignment,
+        ...(roleId ? { role_id: roleId } : {}),
+        component_id: componentId,
+        title: typeof assignment.title === 'string' && assignment.title.length > 0 ? assignment.title : profile?.title ?? fallback.title,
+        module_ids: stringArray(assignment.module_ids).length > 0 ? stringArray(assignment.module_ids) : profile?.module_ids ?? fallback.module_ids,
+        presentation_modes: stringArray(assignment.presentation_modes).length > 0 ? stringArray(assignment.presentation_modes) : profile?.presentation_modes ?? fallback.presentation_modes,
+        surface_layout: parseSurfaceLayout(assignment.surface_layout, createDefaultSurfaceLayout(assignment.slot_id, assignment.source_zone_id, componentId)),
+        updated_at_utc: typeof assignment.updated_at_utc === 'string' && assignment.updated_at_utc.length > 0 ? assignment.updated_at_utc : base.updated_at_utc,
       }
     }),
   }
