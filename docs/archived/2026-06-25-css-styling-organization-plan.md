@@ -2,27 +2,14 @@
 
 > **For Hermes:** Use the ARDA HUD development workflow if implementing this plan. This is a CSS structure refactor, not a redesign. Keep each batch move-only, verify build output after every batch, and do not change component behavior or visuals intentionally.
 
-**Date:** 2026-06-25
+**Goal:** Split the populated `src/styles/` tree into a navigable style system and finish populating/verifying `src/index.css` as the single Vite/Tailwind entrypoint. The original phase baseline used `6557` lines because the split had not yet occurred; the current split-leftover `src/index.css` is smaller, and the already-created `src/styles/*` files should be audited and normalized against the plan’s intended ownership map.
 
-**Goal:** Split the 6557-line `src/index.css` into a navigable style system while preserving current ARDA HUD visuals and runtime behavior.
-
-**Architecture:** Keep `src/index.css` as the single Vite/Tailwind entrypoint imported by `src/main.tsx`. Move rules into `src/styles/**` files grouped by layer and domain, then import them from `index.css` in deterministic order. Use existing `src/styles/` scaffold instead of inventing an unrelated style architecture.
+**Architecture:** Keep `src/index.css` as the single Vite/Tailwind entrypoint imported by `src/main.tsx`. Import rules from `src/styles/**` in deterministic order. Use the existing `src/styles/` scaffold; do not invent an unrelated style architecture.
 
 **Tech Stack:** Vite, React, Tailwind v4 CSS entry (`@import "tailwindcss"`), plain CSS, existing `src/styles/tokens/nightcity.tokens.ts`.
 
 ---
 
-## Current verified state
-
-- `src/index.css` is 6557 lines.
-- CSS imports are currently centralized through `src/main.tsx:6`, which imports `./index.css`.
-- Existing CSS/style files:
-  - `src/index.css`
-  - `src/components/arda/modules/LearningLoopSurface.module.css`
-  - `src/styles/INDEX.md`
-  - `src/styles/tokens/nightcity.tokens.ts`
-- `src/styles/INDEX.md` already exists, so a `src/styles/**` split is supported by current tree evidence.
-- `src/styles/INDEX.md` currently references `README.md`, but `src/styles/README.md` is not present. Add it as part of this cleanup.
 
 ---
 
@@ -83,10 +70,10 @@ Keep `src/index.css` as:
 
 @source "./**/*.{ts,tsx,html}";
 
+@import "./styles/foundation/base.css";
 @import "./styles/foundation/tokens.css";
 @import "./styles/foundation/themes.css";
 @import "./styles/foundation/keyframes.css";
-@import "./styles/foundation/base.css";
 @import "./styles/foundation/utilities.css";
 @import "./styles/layout/app-shell.css";
 @import "./styles/layout/panels.css";
@@ -154,56 +141,32 @@ PY
 - Selector inventory exists.
 - No CSS files have been moved yet.
 
----
-
-## Phase 1 — create style docs and empty destination files
-
-**Objective:** Add structure without changing loaded CSS behavior.
-
-**Create directories/files:**
-- `src/styles/README.md`
-- `src/styles/foundation/tokens.css`
-- `src/styles/foundation/themes.css`
-- `src/styles/foundation/keyframes.css`
-- `src/styles/foundation/base.css`
-- `src/styles/foundation/utilities.css`
-- `src/styles/layout/app-shell.css`
-- `src/styles/layout/panels.css`
-- `src/styles/layout/workspace.css`
-- `src/styles/components/cards.css`
-- `src/styles/components/controls.css`
-- `src/styles/components/modules.css`
-- `src/styles/components/data-display.css`
-- `src/styles/components/media-library.css`
-- `src/styles/components/hermes-dashboard.css`
-- `src/styles/components/service-surfaces.css`
-- `src/styles/scene/scene-stage.css`
-- `src/styles/scene/boardroom.css`
-- `src/styles/scene/workstations.css`
-- `src/styles/scene/world.css`
-- `src/styles/scene/hud-instruments.css`
-- `src/styles/scene/terminal-surfaces.css`
-- `src/styles/adapters/fleet.css`
-
-**Update:**
-- `src/styles/INDEX.md` to list the new directories and `README.md` accurately.
+**Verify `src/index.css` current import state:**
+- Count commented-out `@import` lines.
+- Keep commented-out scene imports until the target files are populated to match the selector groups in Phase 5-6.
 
 **Verification:**
 
 ```bash
-git diff --check -- src/styles docs/plans/2026-06-25-css-styling-organization-plan.md
+git status --short
+find src/styles -maxdepth 3 -type f \( -name '*.css' -o -name '*.md' \) | sort
 npm run build
+npm test -- --run
 ```
 
 **Exit criteria:**
-- Empty files/directories do not affect build.
-- `src/styles/INDEX.md` matches reality.
+- All scaffold files are present.
+- `src/styles/README.md` and `src/styles/INDEX.md` describe the real tree.
+- Build/test pass with no CSS behavior change.
+
+**Note:** Keep any commented-out scene imports in `src/index.css` through Phase 4; uncomment only after Phase 5/6 target files are populated.
 
 ---
 
-## Phase 2 — split foundation rules
+## Phase 2 — reconcile foundation rules
 
-**Objective:** Move global variables, theme variables, keyframes, base reset, and utility animation classes out of `index.css`.
+**Objective:** Ensure foundation variables, keyframes, themes, base, and utility styles are fully contained in `src/styles/foundation/**`. Some rules may already be in destination files; this phase reconciles duplicates and removes copied/empty rules from `src/index.css`.
+
 
 **Move from `src/index.css`:**
 - Lines near 1-41: root tokens into `src/styles/foundation/tokens.css`
@@ -225,14 +188,73 @@ git diff --check -- src/index.css src/styles/foundation
 
 **Exit criteria:**
 - Build passes.
-- `index.css` line count drops meaningfully.
+- `src/styles/foundation/tokens.css` is non-empty and is the authoritative owner for root token rules.
+- `src/styles/foundation/keyframes.css` is non-empty and is the authoritative owner for keyframes.
+- `src/styles/foundation/themes.css` is non-empty and is the authoritative owner for `:root[data-theme=...]`.
+- `src/styles/foundation/base.css` is non-empty and is the authoritative owner for body/root/base rules.
+- `src/styles/foundation/utilities.css` is non-empty and is the authoritative owner for generic utilities.
+- Before moving/removing, inspect the destination file; avoid creating intentionally empty files.
+- If a destination file already contains the correct rules, remove the duplicate source from `src/index.css`.
 - No component/scene selectors moved yet.
 
 ---
 
-## Phase 3 — split app shell and layout rules
+## Phase 3 — reconcile layout rules
 
-**Objective:** Move high-level layout rules before component-level rules.
+**Objective:** Ensure layout styles are fully contained in `src/styles/layout/**`. These files are already scaffolded and may have content; this phase reconciles and cleans up empty or duplicate rules. Stopping here after Phase 3 means Phases 3-6 are incomplete.
+
+**Owner mapping:**
+- `src/styles/layout/app-shell.css`: `.arda-app*`, `.arda-header*`, `.theme-switcher*`, `.view-mode-switcher*`, `.window-control*`
+- `src/styles/layout/panels.css`: `.module-grid*`, `.panel*`, `.lower-traffic*`
+- `src/styles/layout/workspace.css`: `.panel-workspace*`, `.layout-manager*`, `.arda-layout*`, `.workstation-dock*`
+
+**Reconciliation rule:** If a destination already has the intended rules, remove that block from `src/index.css`; do not create or keep intentionally empty files.
+
+**Verification:**
+
+```bash
+npm run build
+npm test -- --run src/components/arda/modules/SectionFocusModule.test.tsx src/components/arda/modules/DataFreshnessBadge.test.tsx
+git diff --check -- src/index.css src/styles/layout
+```
+
+**Visual smoke:**
+- Browser/Tauri should still show header, theme switcher, module panels, and workspace frame.
+
+**Stopping point check:** After this phase, `src/index.css` should no longer contain the layout owner blocks above. If still incomplete, continue in the next batch rather than claiming done.
+
+**Plain-undo fallback:** If any of these blocks is misclassified or caused unintended visual change, revert that exact moved block in `src/index.css` with a narrow targeted patch, restore the build, then retry ownership placement.
+
+---
+
+## Phase 4 — reconcile component rules
+
+**Objective:** Ensure component styles are fully contained in `src/styles/components/**`. These files are already scaffolded and may have content; this phase reconciles and cleans up empty or duplicate rules.
+
+**Owner mapping:**
+- `src/styles/components/cards.css`: `.module-card*`, `.metric-pill*`, `.source-coverage-badge*`, `.source-provenance*`
+- `src/styles/components/controls.css`: buttons, refresh affordances, config tabs/selectors, command/action controls not specific to terminal rendering
+- `src/styles/components/modules.css`: `.section-focus*`, `.systems-module*`, `.operating-surface*`, `.review-gate*`, `.task-list-viewer*`, `.config-*`
+- `src/styles/components/data-display.css`: `.path-list*`, `.lane-route*`, `.fitness-card*`, `.line-list*`, status chips/KPI/list rows that are not scene-specific
+- `src/styles/components/media-library.css`: `.media-library*`
+- `src/styles/components/hermes-dashboard.css`: `.hermes-dashboard*`
+- `src/styles/components/service-surfaces.css`: `.service-surface*`
+
+**Reconciliation rule:** If a destination already has the intended rules, remove the duplicate source block from `src/index.css`; do not leave intentionally empty files for wiped owners.
+
+**Verification:**
+
+```bash
+npm run build
+npm test -- --run \
+  src/components/arda/modules/OperatingSurfacePlanModule.test.tsx \
+  src/components/arda/modules/ReviewGateWorkstation.test.tsx \
+  src/components/arda/modules/HermesDashboardModule.test.tsx \
+  src/lib/mediaLibrarySurface.test.ts
+git diff --check -- src/index.css src/styles/components
+```
+
+**Stopping point check:** After this phase, `src/index.css` should no longer contain the component owner blocks above. If still incomplete, continue in the next batch rather than claiming done.
 
 **Move to `src/styles/layout/app-shell.css`:**
 - `.arda-app*`
@@ -317,42 +339,21 @@ git diff --check -- src/index.css src/styles/components
 
 ---
 
-## Phase 5 — split scene and boardroom rules
+## Phase 5 — reconcile scene and boardroom rules
 
-**Objective:** Move heavy 3D/scene/workstation styling out of general component files.
+**Objective:** Ensure scene styles are fully contained in `src/styles/scene/**`. These files are already scaffolded and some have content; this phase reconciles owners, populates empty files, and removes duplicate rules from `src/index.css`. After this phase, enable all planned scene `@import` lines in `src/index.css`; commented imports should become active imports.
 
-**Move to `src/styles/scene/scene-stage.css`:**
-- `.scene-stage*`
-- `.scene-backdrop*`
-- `.signal-field*`
-- `.scene-transition*`
+**Owner mapping:**
+- `src/styles/scene/scene-stage.css`: `.scene-stage*`, `.scene-backdrop*`, `.signal-field*`, `.scene-transition*`
+- `src/styles/scene/boardroom.css`: `.boardroom-scene*`, `.boardroom-console*`, `.boardroom-support-deck*`, `.boardroom-surface-preview*`
+- `src/styles/scene/workstations.css`: `.scene-workstation*`, `.scene-runtime-workstation-layer*`, `.scene-runtime-card*`, `.scene-anchor-label*`
+- `src/styles/scene/world.css`: `.world-hero*`, `.world-avatar*`, `.world-terminals*`, `.world-district-presence-cue*`, `.scene` group styles not already owned by `scene-stage.css`
+- `src/styles/scene/hud-instruments.css`: `.hud-instrument*`, control icon/instrument visualizer rules
+- `src/styles/scene/terminal-surfaces.css`: `.world-terminal-preview*`, `.command-core-terminal*`, `.hermes-desk-terminal*`
 
-**Move to `src/styles/scene/boardroom.css`:**
-- `.boardroom-scene*`
-- `.boardroom-console*`
-- `.boardroom-support-deck*`
-- `.boardroom-surface-preview*`
+**Reconciliation rule:** If a destination already has the intended rules, remove the duplicate source block from `src/index.css`; do not leave intentionally empty files for wiped owners.
 
-**Move to `src/styles/scene/workstations.css`:**
-- `.scene-workstation*`
-- `.scene-runtime-workstation-layer*`
-- `.scene-runtime-card*`
-- `.scene-anchor-label*`
-
-**Move to `src/styles/scene/world.css`:**
-- `.world-hero*`
-- `.world-avatar*`
-- `.world-terminals*`
-- `.world-district-presence-cue*`
-
-**Move to `src/styles/scene/hud-instruments.css`:**
-- `.hud-instrument*`
-- control icon/instrument visualizer rules
-
-**Move to `src/styles/scene/terminal-surfaces.css`:**
-- `.world-terminal-preview*`
-- `.command-core-terminal*`
-- `.hermes-desk-terminal*`
+**Update `src/index.css`:** Enable the previously commented-out scene imports once their destination files are populated and verified: `scene/workstations.css`, `scene/terminal-surfaces.css`.
 
 **Verification:**
 
@@ -372,15 +373,22 @@ git diff --check -- src/index.css src/styles/scene
 - World view still renders.
 - Terminal previews still use their expected palette.
 
+**Stopping point check:** After this phase, `src/index.css` should no longer contain the scene owner blocks above, and `src/index.css` imports should include all scene files without comments. If still incomplete, continue in the next batch rather than claiming done.
+
+**Plain-undo fallback:** If any of these blocks is misclassified or caused unintended visual change, revert that exact moved block in `src/index.css` with a narrow targeted patch, restore the build, then retry ownership placement.
+
+**Optional regional/locale branch:** If your implementation path includes locale-specific behavior, append optional locale/section branches after Phase 5. This is not a rename task; treat only the checked-out branch as actionable.
+
 ---
 
-## Phase 6 — split adapter/proof styles
+## Phase 6 — reconcile adapter/proof styles
 
-**Objective:** Isolate recent adapter/workstation proof styles from core scene styles.
+**Objective:** Ensure adapter styles are fully contained in `src/styles/adapters/**`. This file is already scaffolded and may have content; this phase reconciles owners and removes duplicate rules from `src/index.css`.
 
-**Move to `src/styles/adapters/fleet.css`:**
-- `.fleet-preview-surface*`
-- `.fleet-focused-view*`
+**Owner mapping:**
+- `src/styles/adapters/fleet.css`: `.fleet-preview-surface*`, `.fleet-focused-view*`
+
+**Reconciliation rule:** If a destination already has the intended rules, remove the duplicate source block from `src/index.css`; do not leave intentionally empty files for wiped owners.
 
 **Verification:**
 
@@ -392,6 +400,8 @@ npm test -- --run \
   src/workstations/adapters/genericControlSystemAdapter.test.ts
 git diff --check -- src/index.css src/styles/adapters
 ```
+
+**Stopping point check:** After this phase, `src/index.css` should no longer contain the adapter owner block above. If still incomplete, continue in the next batch rather than claiming done.
 
 ---
 

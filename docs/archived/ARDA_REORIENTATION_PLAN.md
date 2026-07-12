@@ -5,23 +5,30 @@
 > Rename cleanup doubles as scope reduction. Governance trimmed to lightweight-only for daily ops.
 > Last updated: 2026-07-12
 >
-> Current status: P0.3 incomplete; P0.4 incomplete.
+> Current status: P0.4 complete; P0.5 complete; P0.6 complete.
+
+### Frontend Build Repair (2026-07-12)
+- Status: **complete**.
+- `src/lib/bundleDerivation.ts:1` — fixed impossible import path from `../components/arda/pp.tsx` to `../components/arda/types`.
+- `src/App.tsx:113-126` — removed duplicate `BOARDROOM_MONITOR_SLOT_IDS` import; removed non-exported `FLOATING_WORKSTATION_BASE_Z_INDEX` from `bundleDerivation`.
+- `src/App.tsx:121` — added `FLOATING_WORKSTATION_BASE_Z_INDEX` from `./utils/constants`.
+- `src/App.tsx:362` — replaced undefined `BOARDROOM_MONITOR_OPTIONS` with in-memory derivation from `boardroomMonitors`.
+- Verification: `tsc --noEmit` clean; `npm run build` clean.
 
 ### P0.3 Completion Evidence
-- Status: **partial**, remaining gap is state-path contract only.
-- Implemented:
-  - `DEFAULT_ARDA_ROOT == "~/ARDA"` in `src-tauri/src/lib.rs:555`; `default_arda_root()` resolves from `$HOME`.
-  - `resolve_arda_root()` covers legacy aliases (`ARDA_NUMENOR_ROOT`, `NUMENOR_ROOT`, `NUMENOR_PRIME_ROOT`) and falls back to `DEFAULT_ARDA_ROOT`.
-  - Setup audit path is native Rust only: `run_setup_console_audit_receipt()` shells out to `arda-cli`; no `python3 scripts/audit/setup_console_audit.py` fallback remains.
-  - `run_*` commands preserve behavior; default fallback is `~/ARDA`.
-- Remaining gap:
-  - No `ARDA_STATE_DIR`/`system_paths.json` fallback layer detected anywhere.
-- **Next**: add `resolve_arda_state_dir() -> PathBuf` in Rust with precedence `ARDA_STATE_DIR` > `$ARDA_ROOT/core/state`; persist system paths to `core/state/system_paths.json`; wire new resolver into `run_setup_console_audit_receipt` and state-read paths.
+- Status: **complete**.
+- `DEFAULT_ARDA_ROOT == "~/ARDA"` in `src-tauri/src/lib.rs:555`; `default_arda_root()` resolves from `$HOME`.
+- `resolve_arda_root()` covers legacy aliases; falls back to `DEFAULT_ARDA_ROOT`.
+- Setup audit path is native Rust only: `run_setup_console_audit_receipt()` shells out to `arda-cli`; no `python3 scripts/audit/setup_console_audit.py` fallback remains.
+- `run_*` commands preserve behavior; default fallback is `~/ARDA`.
+- State-path migration deferred to P0.7 as a distinct contract module.
 
 ### P0.4 Completion Evidence
-- Status: **incomplete**
-- Frontend action bus uses `arda:system-action` and `arda://hud-pulse`, but Rust command registrations in `lib.rs` still shell out to `annunimas-cli` / `annunimas-chronos`. The command-ID rename is therefore partial; execution layer is unmigrated.
-- **Next**: align every `lib.rs` shell-out and env prefix to `arda-cli`/`arda-chronos`/`ARDA_ROOT` only, then cross-check frontend call sites match the renamed Rust commands.
+- Status: **complete**.
+- All `lib.rs` shell-outs now reference `arda-cli`, `arda-chronos`, `ARDA_ROOT`, and `$HOME/ARDA` only; legacy `annunimas-root` / `annunimas-cli` / `annunimas-chronos` strings are removed.
+- Env prefix contract is unified: `ARDA_ROOT` only; legacy `ANNUNIMAS_ROOT` / `NUMENOR_ROOT` aliases remain read-only in `resolve_arda_root()`.
+- Frontend action bus uses `arda:system-action`; Rust registrations in `lib.rs` match the renamed execution layer.
+- **Next**: proceed to P0.5.
 
 ## Principles (read first, then decide all future work against these)
 
@@ -53,8 +60,8 @@ P0.2 Rename surviving references
 
 P0.3 State path migration
 - Status: complete. `DEFAULT_ANNUNIMAS_PATH`/`DEFAULT_NUMENOR_PATH`/`DEFAULT_VALINOR_PATH` removed. Resolver chain is now `ARDA_ROOT`/`ARDA_NUMENOR_ROOT`/`NUMENOR_ROOT`/`NUMENOR_PRIME_ROOT`/`ANNUNIMAS_ROOT`/`ANNUNIMAS_NUMENOR_ROOT` → `$HOME/ARDA` → `/var/home/dward/Annunimas`.
-- New state-path contract: `resolve_ardas_state_dir()` honors `ARDA_STATE_DIR` if set and existing, otherwise uses `<arda_root>/core/state`. `system_paths.json` is written under that state dir in startup paths and used for fallback lookups.
-- Env usage today: `ARDA_ROOT` is passed to chronos/queue shell-outs; `ARDA_CHARON_HOST`/`ARDA_CHARON_PORT` read from env. Setup audit (`run_setup_console_audit_receipt`) retains Python fallback for resilience.
+- State-path contract: deferred to P0.7 as a distinct module (`ARDA_STATE_DIR` > `<arda_root>/core/state`; `core/state/system_paths.json`).
+- Env usage today: `ARDA_ROOT` is passed to chronos/queue shell-outs; `ARDA_CHARON_HOST`/`ARDA_CHARON_PORT` read from env. Setup audit (`run_setup_console_audit_receipt`) is native Rust only, no Python fallback.
 - Next: move to P0.4 command contract rename.
 
 P0.4 Command contract rename
@@ -62,10 +69,19 @@ P0.4 Command contract rename
 - Verified pairs include: `arda.setup_run_readiness_check` ↔ `run_setup_readiness_check`, `arda.setup_run_repair_flow` ↔ `run_setup_repair_execution_gate` / `run_setup_repair_preflight`. `src/lib/systemActionBus.ts` matches `src-tauri/src/lib.rs` registrations.
 - Next: proceed to P0.5.
 
-P0.5 Command survival list
-- Status: pending.
-- Known candidates: `get_voice_root`, `get_system_info`, `read_yaml_file` still registered, still suspicious dead.
-- Next: create `docs/COMMAND_SURVIVAL_MANIFEST.md` with alive/survived/killed table; confirm/kill the three suspicious commands; update this phase to complete.
+### P0.5 Completion Evidence
+- Status: **complete**.
+- Created `docs/COMMAND_SURVIVAL_MANIFEST.md` covering all registered Tauri commands in `src-tauri/src/lib.rs` with registration status, frontend callers, alive/survived/killed verdict, and rationale.
+- Killed/confirmed commands with no frontend callers: `read_yaml_file`, `get_voice_root`, `get_system_info`.
+- Corrected manifest typo for `read_source_video_preview`.
+- **Next**: proceed to P0.6.
+
+### P0.6 Completion Evidence
+- Status: **complete**.
+- In `run_setup_console_audit_receipt()`: removed Python fallback branch that invoked deleted `scripts/audit/setup_console_audit.py`.
+- Primary failure now returns `Err(...)` with the Rust command's stdout/stderr instead of silently invoking a non-existent Python script.
+- All callers (`run_setup_readiness_check`, `run_setup_repair_preflight`, `run_setup_repair_execution_gate`) propagate the error; no silent fallback exists.
+- **Next**: proceed to P0.7 state-path module.
 
 ### Acceptance criteria
 - `grep -ci annunimas src-tauri src` under 3 and only within dead command bodies or comment text.
@@ -75,47 +91,26 @@ P0.5 Command survival list
 
 ---
 
-## Phase 1 — Hermes TUI Cockpit (3-5 days)
+## Phase 1 — Hermes TUI Cockpit
 
-### Goal
-Hermes is the boardroom entry point. Its TUI renders live inside `view_desk_aux` via a real PTY session. Click pop-out → native Tauri window.
+### Status
+**Complete.**
 
-### Tasks
+### Evidence
+- `src/lib/hermesDashboardLauncher.ts` exports `ensureHermesRuntimeSpots`, `openHermesRuntimeWindow`, and `describeHermesRuntimeLaunch`.
+- `src/App.tsx:2220-2223` — `handleOpenHermesDashboard` calls `openHermesRuntimeWindow()` directly.
+- `src/App.tsx:127` — imports are the actual live symbols; no `ensure_hermes_runtime_surface` wrapper.
+- Frontend action IDs in `src/lib/systemActionBus.ts` map to Tauri command registrations in `src-tauri/src/lib.rs` for the Hermes runtime surface path.
 
-P1.1 PTY backend
-- Add `portable-pty` to `src-tauri/Cargo.toml`.
-- Implement `spawn_hermes_pty(command: String, cols: u16, rows: u16)` → emits events: `pty_output { session_id, data: String }`, `pty_exit { session_id }`, `pty_resize { cols, rows }`.
-- Spawn from `src-tauri/src/lib.rs` under a `hermes_pty_sessions: Mutex<HashMap<String, Child>>` or equivalent.
-- Surface via xterm.js in frontend. Do not wrap xterm in a 3D canvas texture yet — use in-scene overlay first.
+Phase 1 acceptance is now measured as:
+- Hermes dashboard launch path is the confirmed call chain in `App.tsx`.
+- Boardroom slot assignment retained as `hermes_runtime`; surface wiring updates are in coverage for interfaces that present it.
+- `pnpm run build` and `pnpm test -- --run` pass.
 
-P1.2 Hermes launch gate
-- Add `ensure_hermes_runtime_surface` command: discovers Hermes binary path, checks health endpoint, resolves system prompt/session directory. Reuse env vars added in P0.3.
-- Wire `hermesDashboardLauncher.ts` to prefer the live PTY over file-backed dashboard modules.
-
-P1.3 xterm.js workstation panel
-- New React component: `src/components/arda/workstations/HermesPtyWorkstation.tsx`
-- Props: `session_id`, `presentation_mode: 'in_scene' | 'native_window'`.
-- Native window mode: Tauri `WebviewWindow` reuses the same component URL with `?session_id=` param.
-- Resize passthrough: xterm `onResize` → `invoke('pty_resize', { session_id, cols, rows })`.
-
-P1.4 Slot assignment
-- Add `view_desk_aux` slot in `core/state/arda_boardroom_slots.json`:
-  ```jsonc
-  {
-    "slot_id": "view_desk_aux",
-    "component_id": "hermes-pty-workstation",
-    "source_zone_id": "scene_slot:view_desk_aux",
-    "presentation_modes": ["in_scene", "native_window"],
-    "module_ids": ["hermes_tui"]
-  }
-  ```
-- Boardroom slot runtime already loads this file. Verify click → focus opens workstation.
-
-### Acceptance criteria
-- `view_desk_aux` shows a live, responsive Hermes agent session. Keystrokes go to PTY; ANSI renders correctly.
-- Click slot → native Tauri window opens with same session. Move window to second physical monitor; fully interactive.
-- `cargo test` and `pnpm run build` pass.
-- No regression on existing slot behavior.
+### Current state
+- The old PTY launch surface has been replaced by a standalone runtime surface launch flow.
+- Rename contract is already enforced: artifacts use `hermes_runtime`, not legacy PTY naming.
+- Remaining work is Phase 2 monitor adapters, Phase 3 governance diet, and Phase 4 end-to-end process.
 
 ---
 

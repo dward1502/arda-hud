@@ -1,23 +1,41 @@
 # ARDA HUD File Tree Index
 
-Generated: 2026-06-27T19:44:32-07:00
+Generated: 2026-07-12T06:13:20-07:00
 
 ## Git status
 ```
+ D ARDA_HUD_INTEGRATION.md
+ D ARDA_IMPLEMENTATION_PLAN.md
+ D SPRAWL_REDUCTION_NOTES.md
+ D docs/ARDA_REORIENTATION_PLAN.md
+ M docs/contracts/ARDA_BOARDROOM_SLOT_ASSIGNMENT_CONTRACT.md
+ M docs/file-tree-index.md
+ D docs/plans/2026-06-25-css-styling-organization-plan.md
+ M src-tauri/Cargo.lock
+ M src-tauri/Cargo.toml
+ M src-tauri/src/lib.rs
  M src/App.tsx
-?? SPRAWL_REDUCTION_NOTES.md
-?? docs/file-tree-index.md
-?? src/lib/ardaSurfaces.ts
-?? src/lib/operatingSurfaceDerivation.ts
-?? src/lib/providerRouting.ts
-?? src/lib/reviewGateDerivation.ts
-?? src/lib/settingsLayout.ts
-?? src/types/
+ M src/components/arda/modules/HermesDashboardModule.test.tsx
+ M src/components/arda/modules/HermesDashboardModule.tsx
+ D src/components/arda/workstations/HermesPtyWorkstation.css
+ D src/components/arda/workstations/HermesPtyWorkstation.tsx
+ M src/index.css
+ M src/lib/ardaSurfaces.ts
+ M src/lib/boardroomSlotSettings.test.ts
+ M src/lib/boardroomSlotSettings.ts
+ M src/lib/hermesDashboardLauncher.ts
+ M src/lib/operatorStore.ts
+ M src/scene/boardroom/BoardroomViewport.tsx
+?? docs/archived/2026-06-25-css-styling-organization-plan.md
+?? docs/plans/ARDA_HUD_INTEGRATION.md
+?? docs/plans/ARDA_IMPLEMENTATION_PLAN.md
+?? docs/plans/ARDA_REORIENTATION_PLAN.md
+?? docs/plans/SPRAWL_REDUCTION_NOTES.md
 ```
 
 ## Source tree
 ```
-- docs/App.tsx-refactor-audit.md
+- docs/archived/2026-06-25-css-styling-organization-plan.md
 - docs/archived/ARCHIVED_MYTHOS_SPEC.md
 - docs/archived/ARDA_AUDIT.md
 - docs/archived/ARDA_PRD.md
@@ -28,8 +46,13 @@ Generated: 2026-06-27T19:44:32-07:00
 - docs/contracts/ARDA_WORLD_DISTRICT_CONTRACT.md
 - docs/file-tree-index.md
 - docs/plans/2026-06-25-app-tsx-refactor-handoff-plan.md
-- docs/plans/2026-06-25-css-styling-organization-plan.md
 - docs/plans/2026-06-26-arda-universal-workstation-recovery-plan.md
+- docs/plans/ARDA_HUD_INTEGRATION.md
+- docs/plans/ARDA_IMPLEMENTATION_PLAN.md
+- docs/plans/ARDA_REORIENTATION_PLAN.md
+- docs/plans/SPRAWL_REDUCTION_NOTES.md
+- docs/RENAME_INVENTORY.md
+- docs/style-index-before.md
 - src/App.tsx
 - src/assets/INDEX.md
 - src/assets/react.svg
@@ -60,6 +83,7 @@ Generated: 2026-06-27T19:44:32-07:00
 - src/components/arda/hooks/useCharonLiveSnapshot.ts
 - src/components/arda/hooks/useLearningLoopData.test.ts
 - src/components/arda/hooks/useLearningLoopData.ts
+- src/components/arda/hooks/useMonitorFocusWindow.ts
 - src/components/arda/hooks/useWorldSurfaceAssignments.ts
 - src/components/arda/index.ts
 - src/components/arda/ModuleCard.tsx
@@ -170,6 +194,7 @@ Generated: 2026-06-27T19:44:32-07:00
 - src/lib/mediaLibrarySurface.test.ts
 - src/lib/mediaLibrarySurface.ts
 - src/lib/operatingSurfaceDerivation.ts
+- src/lib/operatorStore.ts
 - src/lib/providerRouting.ts
 - src/lib/queueHealthProjection.ts
 - src/lib/reviewGateDerivation.ts
@@ -200,14 +225,18 @@ Generated: 2026-06-27T19:44:32-07:00
 - src/scene/boardroom/boardroomMonitorModels.ts
 - src/scene/boardroom/boardroomSpatialLayout.test.ts
 - src/scene/boardroom/boardroomSpatialLayout.ts
+- src/scene/boardroom/boardroomSurfacePreviewModel.test.ts
 - src/scene/boardroom/boardroomSurfacePreviewModel.ts
 - src/scene/boardroom/BOARDROOM_TUNING.md
 - src/scene/boardroom/BoardroomViewport.tsx
 - src/scene/boardroom/boardroomVisualRefinement.test.ts
 - src/scene/boardroom/boardroomVisualRefinement.ts
+- src/scene/BoardroomMermaidExample.tsx
 - src/scene/boardroom/PresenceAvatar.tsx
 - src/scene/boardroom/README.md
 - src/scene/INDEX.md
+- src/scene/mermaidCanvasRenderer.ts
+- src/scene/MermaidMonitorSurface.tsx
 - src/scene/README.md
 - src/scene/shaders/SHADER_CONTRACT.md
 - src/scene/systems/assetPerformanceBudget.test.ts
@@ -231,8 +260,9 @@ Generated: 2026-06-27T19:44:32-07:00
 - src/scene/systems/sceneMaterials.ts
 - src/scene/systems/SceneRuntimeCard.tsx
 - src/scene/systems/SCENE_RUNTIME_CONTRACT.md
-- src/scene/workstations/adapters/annunimasAdapter.test.ts
-- src/scene/workstations/adapters/annunimasAdapter.ts
+- src/scene/workstations/adapters/ardaAdapter.test.ts
+- src/scene/workstations/adapters/ardaAdapter.ts
+- src/scene/workstations/fleetWorkstationView.tsx
 - src/scene/workstations/sceneSlotWorkstationTemplates.test.ts
 - src/scene/workstations/sceneSlotWorkstationTemplates.ts
 - src/scene/workstations/SLOT_COMPONENT_CONTRACT.md
@@ -257,12 +287,35 @@ Generated: 2026-06-27T19:44:32-07:00
 - src/scene/world/worldTerminalSurfacePreviewModel.ts
 - src/scene/world/WorldTerminalSurfacePreview.tsx
 - src/scene/world/WorldViewport.tsx
+- src/styles/adapters/fleet.css
+- src/styles/components/cards.css
+- src/styles/components/controls.css
+- src/styles/components/data-display.css
+- src/styles/components/hermes-dashboard.css
+- src/styles/components/media-library.css
+- src/styles/components/modules.css
+- src/styles/components/service-surfaces.css
+- src/styles/foundation/base.css
+- src/styles/foundation/keyframes.css
+- src/styles/foundation/themes.css
+- src/styles/foundation/tokens.css
+- src/styles/foundation/utilities.css
 - src/styles/INDEX.md
+- src/styles/layout/app-shell.css
+- src/styles/layout/panels.css
+- src/styles/layout/workspace.css
+- src/styles/scene/boardroom.css
+- src/styles/scene/hud-instruments.css
+- src/styles/scene/scene-stage.css
+- src/styles/scene/terminal-surfaces.css
+- src/styles/scene/workstations.css
+- src/styles/scene/world.css
 - src/styles/tokens/nightcity.tokens.ts
 - src/test/INDEX.md
 - src/test/setup.smoke.test.ts
 - src/test/setup.ts
 - src/types/constants.ts
+- src/utils/constants.ts
 - src/utils/INDEX.md
 - src/utils/multiWindow.test.ts
 - src/utils/multiWindow.ts
@@ -273,78 +326,78 @@ Generated: 2026-06-27T19:44:32-07:00
 
 ## App.tsx extracted symbol check
 ```
-src/App.tsx: 2720 lines
-163: function clampFloatingWorkstationValue(value: number, min: number, max: number): number {
-167: function getFloatingWorkstationViewport() {
-177: function getFloatingWorkstationTileLayout(index: number, total: number) {
-214: function getFloatingWorkstationCenteredLayout() {
-259: function isDerivedRecord(record: JsonRecord | null): boolean {
-263: function provenanceTag(record: JsonRecord | null, label: string): string {
-268: function statusTone(status: string): 'gold' | 'cyan' | 'ember' | 'mint' | 'violet' {
-278: function sourceCoverageForSections(sections: ArdaSection[]): SourceCoverageBadgeState | undefined {
-281: const missingCount = sections.reduce((count, section) => count + (section.missing_projections?.length ?? 0), 0)
-289: function sourceCoverageForPanel(sections: ArdaSection[], panelId: ModuleId): SourceCoverageBadgeState | undefined {
-290: const mappedSections = sections.filter((section) => section.arda_panels.includes(panelId))
-298: function getOperatorActions(bundle: ArdaBundle): {
-327: function FleetFocusedWorkstationView({ fleetViewModel }: { fleetViewModel: FleetViewModel | null }) {
-338: const primaryProvider = fleetViewModel.providers.find((provider) => provider.enabled && provider.healthy)
-341: const offlineMetric = fleetViewModel.metrics.find((metric) => metric.id === 'unexpected_offline')
-403: const onBundleLoaded = useCallback((nextBundle: ArdaBundle) => {
-479: const handleWorkstationSync = (event: Event) => {
-513: const boardroomMonitors = BOARDROOM_MONITOR_SLOT_IDS.map((slotId) => boardroomSceneSlotAssignments[slotId])
-515: const sceneSlotAssignmentOptions = useMemo(() => {
-522: const fallbackOptions = BOARDROOM_MONITOR_OPTIONS.filter((option) => (
-533: const handleKeyDown = (e: KeyboardEvent) => {
-599: const agents = useMemo(() => (bundle ? getAgents(bundle) : []), [bundle])
-600: const docs = useMemo(() => (bundle ? getHumanDocs(bundle) : []), [bundle])
-601: const notes = useMemo(() => (bundle ? getHumanNotes(bundle) : []), [bundle])
-602: const packages = useMemo(() => (bundle ? getPackageTools(bundle) : []), [bundle])
-607: const packageRuntimeActivation = useMemo(() => (bundle ? getPackageRuntimeActivation(bundle) : []), [bundle])
-608: const stores = useMemo(() => (bundle ? getStorageStores(bundle) : []), [bundle])
-625: const governanceSignals = useMemo(() => (bundle ? getGovernanceRuntimeSignals(bundle) : []), [bundle])
-626: const operationsFlow = useMemo(() => (bundle ? getOperationsFlowSummary(bundle) : []), [bundle])
-631: const escalationRuntime = useMemo(() => (bundle ? getEscalationRuntime(bundle) : { summary: [], reasons: [] }), [bundle])
-632: const operatorActions = useMemo(() => (bundle ? getOperatorActions(bundle) : { summary: [], actions: [] }), [bundle])
-641: const operatorRuntime = useMemo(() => (bundle ? getOperatorRuntimeSurface(bundle) : null), [bundle])
-697: const fleetViewModel = useMemo(() => (bundle ? createAnnunimasFleetViewModel(bundle) : null), [bundle])
-702: const runtimeDrift = useMemo(() => (bundle ? getRuntimeDrift(bundle) : { totalNodes: 0, driftedNodes: 0, items: [] }), [bundle])
-703: const mostConstrainedLane = useMemo(() => {
-704: const flattened = laneHeadroom.flatMap((provider) =>
-717: const hottestProvider = useMemo(() => {
-723: const dominantLaneFitness = useMemo(() => {
-907: const operatingSurfaceNavItems = OPERATING_SURFACE_NAV.map((item) => ({
-1774: const activePanelModules = panelLayout.map((moduleId) => ({
-1784: const buildWorkstationModules = (manifest: ArdaWorkstationManifest | null) => {
-1989: const section = bundle?.sections.find((candidate) => candidate.id === sectionId) ?? null
-1990: const zone = bundle?.sceneZones.find((candidate) => candidate.id === sectionId) ?? null
-2008: const regenerateDerivedState = async () => {
-2017: const submitRefreshAction = async (actionId: SystemActionId) => {
-2038: const submitReviewGateDecision = async (item: ReviewGateItem, status: 'approved' | 'rejected') => {
-2066: const submitHumanAugmentationApproval = async () => {
-2091: const submitCeoCouncilSession = async () => {
-2125: const openWorkstationWindow = (manifest: ArdaWorkstationManifest | null) => {
-2156: const spawnFloatingWorkstation = (zoneId: string | null) => {
-2163: const existing = current.find((entry) => entry.manifestId === manifest.id)
-2164: const nextZ = current.reduce((max, item) => Math.max(max, item.zIndex), FLOATING_WORKSTATION_BASE_Z_INDEX) + 1
-2211: const tileFloatingWorkstations = () => {
-2213: const tiled = current.map((entry, index) => {
-2243: const handleBoardroomMonitorOpen = (monitorId: string) => {
-2261: const focusFloatingWorkstation = (id: string) => {
-2263: const nextZ = current.reduce((max, item) => Math.max(max, item.zIndex), FLOATING_WORKSTATION_BASE_Z_INDEX) + 1
-2264: const workstation = current.find((entry) => entry.id === id)
-2280: const moveFloatingWorkstation = (id: string, x: number, y: number) => {
-2303: const resizeFloatingWorkstation = (id: string, width: number, height: number) => {
-2326: const closeFloatingWorkstation = (id: string) => {
-2330: const closeAllFloatingWorkstations = () => {
-2334: const popoutFloatingWorkstation = (id: string) => {
-2335: const workstation = floatingWorkstations.find((entry) => entry.id === id)
-2342: const setWorkstationActiveModule = (workstationId: string, moduleId: ModuleId) => {
-2358: const runSceneTransition = (label: string, nextView: ViewMode, nextPanelModeKey: string | null = null) => {
-2369: const openOperatingSurfaceLane = (panelModeKey: string, lane: OperatingSurfaceNavKey) => {
-2375: const handleOpenHermesDashboard = () => {
-2379: const handleHotspotActivate = (hotspotId: string): boolean => {
-2418: const handleSceneAnchorActivate = (anchorId: string) => {
-2419: const anchor = (bundle?.sceneAnchors ?? []).find((candidate) => candidate.id === anchorId) ?? null
-2443: const renderFloatingWorkstation = (workstation: (typeof floatingWorkstations)[number]) => {
-2445: const section = bundle?.sections.find((candidate) => candidate.id === workstation.sourceZoneId) ?? null
+src/App.tsx: 2712 lines
+157: function clampFloatingWorkstationValue(value: number, min: number, max: number): number {
+161: function getFloatingWorkstationViewport() {
+171: function getFloatingWorkstationTileLayout(index: number, total: number) {
+208: function getFloatingWorkstationCenteredLayout() {
+266: function isDerivedRecord(record: JsonRecord | null): boolean {
+270: function provenanceTag(record: JsonRecord | null, label: string): string {
+275: function statusTone(status: string): 'gold' | 'cyan' | 'ember' | 'mint' | 'violet' {
+285: function sourceCoverageForSections(sections: ArdaSection[]): SourceCoverageBadgeState | undefined {
+288: const missingCount = sections.reduce((count, section) => count + (section.missing_projections?.length ?? 0), 0)
+296: function sourceCoverageForPanel(sections: ArdaSection[], panelId: ModuleId): SourceCoverageBadgeState | undefined {
+297: const mappedSections = sections.filter((section) => section.arda_panels.includes(panelId))
+310: function FleetFocusedWorkstationView({ fleetViewModel }: { fleetViewModel: FleetViewModel | null }) {
+321: const primaryProvider = fleetViewModel.providers.find((provider) => provider.enabled && provider.healthy)
+324: const offlineMetric = fleetViewModel.metrics.find((metric) => metric.id === 'unexpected_offline')
+386: const onBundleLoaded = useCallback((nextBundle: ArdaBundle) => {
+462: const handleWorkstationSync = (event: Event) => {
+496: const boardroomMonitors = BOARDROOM_MONITOR_SLOT_IDS.map((slotId) => boardroomSceneSlotAssignments[slotId])
+498: const sceneSlotAssignmentOptions = useMemo(() => {
+505: const fallbackOptions = BOARDROOM_MONITOR_OPTIONS.filter((option) => (
+516: const handleKeyDown = (e: KeyboardEvent) => {
+582: const agents = useMemo(() => (bundle ? getAgents(bundle) : []), [bundle])
+583: const docs = useMemo(() => (bundle ? getHumanDocs(bundle) : []), [bundle])
+584: const notes = useMemo(() => (bundle ? getHumanNotes(bundle) : []), [bundle])
+585: const packages = useMemo(() => (bundle ? getPackageTools(bundle) : []), [bundle])
+590: const packageRuntimeActivation = useMemo(() => (bundle ? getPackageRuntimeActivation(bundle) : []), [bundle])
+591: const stores = useMemo(() => (bundle ? getStorageStores(bundle) : []), [bundle])
+608: const governanceSignals = useMemo(() => (bundle ? getGovernanceRuntimeSignals(bundle) : []), [bundle])
+609: const operationsFlow = useMemo(() => (bundle ? getOperationsFlowSummary(bundle) : []), [bundle])
+614: const escalationRuntime = useMemo(() => (bundle ? getEscalationRuntime(bundle) : { summary: [], reasons: [] }), [bundle])
+615: const operatorActions = useMemo(() => (bundle ? getOperatorActions(bundle) : { summary: [], actions: [] }), [bundle])
+624: const operatorRuntime = useMemo(() => (bundle ? getOperatorRuntimeSurface(bundle) : null), [bundle])
+680: const fleetViewModel = useMemo(() => (bundle ? createArdaFleetViewModel(bundle) : null), [bundle])
+685: const runtimeDrift = useMemo(() => (bundle ? getRuntimeDrift(bundle) : { totalNodes: 0, driftedNodes: 0, items: [] }), [bundle])
+686: const mostConstrainedLane = useMemo(() => {
+687: const flattened = laneHeadroom.flatMap((provider) =>
+700: const hottestProvider = useMemo(() => {
+706: const dominantLaneFitness = useMemo(() => {
+890: const operatingSurfaceNavItems = OPERATING_SURFACE_NAV.map((item) => ({
+1688: const roleProfile = BOARDROOM_WORKSTATION_ROLE_PROFILES.find((profile) => profile.source_zone_id === sourceZoneId) ?? null
+1761: const activePanelModules = panelLayout.map((moduleId) => ({
+1771: const buildWorkstationModules = (manifest: ArdaWorkstationManifest | null) => {
+1976: const section = bundle?.sections.find((candidate) => candidate.id === sectionId) ?? null
+1977: const zone = bundle?.sceneZones.find((candidate) => candidate.id === sectionId) ?? null
+1995: const regenerateDerivedState = async () => {
+2004: const submitRefreshAction = async (actionId: SystemActionId) => {
+2025: const submitReviewGateDecision = async (item: ReviewGateItem, status: 'approved' | 'rejected') => {
+2053: const submitHumanAugmentationApproval = async () => {
+2078: const submitCeoCouncilSession = async () => {
+2112: const openWorkstationWindow = (manifest: ArdaWorkstationManifest | null) => {
+2143: const spawnFloatingWorkstation = (zoneId: string | null) => {
+2150: const existing = current.find((entry) => entry.manifestId === manifest.id)
+2151: const nextZ = current.reduce((max, item) => Math.max(max, item.zIndex), FLOATING_WORKSTATION_BASE_Z_INDEX) + 1
+2198: const tileFloatingWorkstations = () => {
+2200: const tiled = current.map((entry, index) => {
+2230: const handleBoardroomMonitorOpen = (monitorId: string) => {
+2248: const focusFloatingWorkstation = (id: string) => {
+2250: const nextZ = current.reduce((max, item) => Math.max(max, item.zIndex), FLOATING_WORKSTATION_BASE_Z_INDEX) + 1
+2251: const workstation = current.find((entry) => entry.id === id)
+2267: const moveFloatingWorkstation = (id: string, x: number, y: number) => {
+2290: const resizeFloatingWorkstation = (id: string, width: number, height: number) => {
+2313: const closeFloatingWorkstation = (id: string) => {
+2317: const closeAllFloatingWorkstations = () => {
+2321: const popoutFloatingWorkstation = (id: string) => {
+2322: const workstation = floatingWorkstations.find((entry) => entry.id === id)
+2329: const setWorkstationActiveModule = (workstationId: string, moduleId: ModuleId) => {
+2345: const runSceneTransition = (label: string, nextView: ViewMode, nextPanelModeKey: string | null = null) => {
+2356: const openOperatingSurfaceLane = (panelModeKey: string, lane: OperatingSurfaceNavKey) => {
+2362: const handleOpenHermesDashboard = () => {
+2371: const handleHotspotActivate = (hotspotId: string): boolean => {
+2410: const handleSceneAnchorActivate = (anchorId: string) => {
+2411: const anchor = (bundle?.sceneAnchors ?? []).find((candidate) => candidate.id === anchorId) ?? null
+2435: const renderFloatingWorkstation = (workstation: (typeof floatingWorkstations)[number]) => {
+2437: const section = bundle?.sections.find((candidate) => candidate.id === workstation.sourceZoneId) ?? null
 ```

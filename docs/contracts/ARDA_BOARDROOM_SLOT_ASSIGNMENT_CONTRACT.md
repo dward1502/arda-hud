@@ -136,7 +136,7 @@ The current default workspace projection is:
 | `view_desk_l` | Review Gates | `governance_guardhouse` | `review-gates-workstation` | `component_grid` | `component_grid` | `native_window` |
 | `view_desk_control_panel` | Command Podium | `sovereign_world` | `command-podium-workstation` | `component_grid` | `component_grid` | `in_scene_workstation` |
 | `view_desk_r` | Human + Business | `human_realm` | `human-business-workstation` | `component_grid` | `component_grid` | `native_window` |
-| `view_desk_aux` | Hermes Dashboard | `hermes_dashboard` | `hermes-dashboard-workstation` | `service_embed` | `stream_feed` | `native_window` |
+| `view_desk_aux` | Hermes Dashboard | `hermes_runtime` | `hermes-dashboard-workstation` | `service_embed` | `stream_feed` | `native_window` |
 
 Unknown or invalid component ids must not crash the scene. Runtime should render the stable scene slot as a placeholder surface when a manifest/component cannot be resolved.
 
