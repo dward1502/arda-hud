@@ -758,7 +758,7 @@ function deriveSourceMap(rootPath: string, sections: ArdaSection[]): JsonRecord 
 function deriveSnapshot(world: JsonRecord | null, sections: ArdaSection[]): JsonRecord {
   return {
     authority: 'arda_derived_snapshot',
-    schema_version: 'annunimas.arda.snapshot.v1',
+    schema_version: 'arda.arda.snapshot.v1',
     generated_at_utc: new Date().toISOString(),
     sections: Object.fromEntries(
       sections.map((section) => [
@@ -779,7 +779,7 @@ function normalizeRemoteConfidenceSnapshot(snapshot: JsonRecord | null): JsonRec
   const sideEffectPolicy = asRecord(snapshot?.side_effect_policy)
   const ardaHud = asRecord(snapshot?.arda_hud)
   if (
-    snapshot?.schema_version !== 'annunimas.remote_confidence_snapshot.v1' ||
+    snapshot?.schema_version !== 'arda.remote_confidence_snapshot.v1' ||
     snapshot?.mode !== 'local_runtime_published' ||
     sideEffectPolicy?.writes_generated_state !== true ||
     sideEffectPolicy?.external_messages_sent !== false ||
@@ -797,7 +797,7 @@ function normalizeSafeLocalWorkCyclePreflight(preflight: JsonRecord | null): Jso
   const sideEffectPolicy = asRecord(preflight?.side_effect_policy)
   const ardaHud = asRecord(preflight?.arda_hud)
   if (
-    preflight?.schema_version !== 'annunimas.safe_local_work_cycle_preflight.v1' ||
+    preflight?.schema_version !== 'arda.safe_local_work_cycle_preflight.v1' ||
     preflight?.mode !== 'safe_local_preflight_report' ||
     sideEffectPolicy?.writes_local_report !== true ||
     sideEffectPolicy?.read_only_intake !== true ||
@@ -863,7 +863,7 @@ function deriveAuditReadiness(phase6Rows: JsonRecord[], phase8Rows: JsonRecord[]
 
   return {
     authority: 'arda_audit_readiness_projection',
-    schema_version: 'annunimas.arda.audit_readiness.v1',
+    schema_version: 'arda.arda.audit_readiness.v1',
     generated_at_utc: generatedAtUtc,
     evidence_sources: [
       'audit/PROFESSIONALIZATION_AUDIT_2026-05-25/phase6-execution-matrix.jsonl',

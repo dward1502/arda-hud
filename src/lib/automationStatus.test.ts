@@ -6,7 +6,7 @@ describe('deriveAutomationStatusSurface', () => {
   it('surfaces failed daily eval hold state without granting execution', () => {
     const surface = deriveAutomationStatusSurface(
       {
-        schema_version: 'annunimas.daily_autonomy_eval.v1',
+        schema_version: 'arda.daily_autonomy_eval.v1',
         generated_at_utc: '2026-05-24T10:00:00.000Z',
         status: 'fail',
         score: 0.42,
@@ -20,7 +20,7 @@ describe('deriveAutomationStatusSurface', () => {
         ],
       },
       {
-        schema_version: 'annunimas.autonomy_hold_reason.v1',
+        schema_version: 'arda.autonomy_hold_reason.v1',
         generated_at_utc: '2026-05-24T10:00:01.000Z',
         execution_allowed: false,
         mutate_task_queue: false,
@@ -31,7 +31,7 @@ describe('deriveAutomationStatusSurface', () => {
       },
     )
 
-    expect(surface.schema_version).toBe('annunimas.arda.automation_status_surface.v1')
+    expect(surface.schema_version).toBe('arda.arda.automation_status_surface.v1')
     expect(surface.execution_allowed).toBe(false)
     expect(surface.posture).toBe('held')
     expect(surface.eval.status).toBe('fail')

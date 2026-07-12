@@ -6,7 +6,7 @@ export type CitadelCompanionScenario = 'idle' | 'briefing' | 'routes' | 'collect
 export type CitadelCompanionEvent = 'idle' | 'inquiry' | 'alert' | 'awaiting_user' | 'action' | 'resolved'
 
 export interface CitadelCompanionPayload {
-  schema_version: 'annunimas.citadel.companion.v1'
+  schema_version: 'arda.citadel.companion.v1'
   scenario: CitadelCompanionScenario
   phase: PresencePhase
   event: CitadelCompanionEvent
@@ -94,7 +94,7 @@ export function toCitadelCompanionPayload(
   const normalized = normalizeAgentPresenceState(state ?? DEFAULT_AGENT_PRESENCE_STATE, fallbackTimestamp)
   const idle = normalized.scenario === 'idle' && normalized.phase === 'idle'
   const payload: CitadelCompanionPayload = {
-    schema_version: 'annunimas.citadel.companion.v1',
+    schema_version: 'arda.citadel.companion.v1',
     scenario: companionScenarioForArdaScenario(normalized.scenario),
     phase: normalized.phase,
     event: companionEventForPhase(normalized),

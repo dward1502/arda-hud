@@ -155,7 +155,7 @@ describe('OperatingSurfacePlanModule', () => {
         actionDescriptors={[]}
         capabilityStatuses={[]}
         remoteConfidenceSnapshot={{
-          schema_version: 'annunimas.remote_confidence_snapshot.v1',
+          schema_version: 'arda.remote_confidence_snapshot.v1',
           generated_at_utc: '2026-05-30T00:00:00.000Z',
           mode: 'local_runtime_published',
           status: 'attention_required',
@@ -191,7 +191,7 @@ describe('OperatingSurfacePlanModule', () => {
         actionDescriptors={[]}
         capabilityStatuses={[]}
         safeLocalWorkCyclePreflight={{
-          schema_version: 'annunimas.safe_local_work_cycle_preflight.v1',
+          schema_version: 'arda.safe_local_work_cycle_preflight.v1',
           checked_at_utc: '2026-05-31T09:49:35Z',
           mode: 'safe_local_preflight_report',
           candidate_summary: {
@@ -321,6 +321,6 @@ describe('OperatingSurfacePlanModule', () => {
     expect(within(refreshFlow).queryByRole('button', { name: 'Run Promote Policy-Ready Knowledge' })).toBeNull()
 
     fireEvent.click(within(refreshFlow).getByRole('button', { name: 'Run Refresh Provider Intelligence' }))
-    expect(onRunRefreshAction).toHaveBeenCalledWith('charon.refresh_provider_intelligence')
+    expect(onRunRefreshAction).toHaveBeenCalledWith('arda.charon_refresh_provider_intelligence')
   })
 })

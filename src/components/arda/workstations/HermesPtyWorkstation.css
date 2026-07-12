@@ -1,0 +1,43 @@
+.hermes-pty-workstation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hermes-pty-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.hermes-pty-controls input {
+  background: #050a14;
+  color: #dcf0ff;
+  border: 1px solid #2a4a8a;
+  border-radius: 6px;
+  padding: 4px 8px;
+  min-width: 80px;
+}
+
+.hermes-pty-controls button {
+  background: #2449c8;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+.hermes-pty-controls button:hover {
+  background: #2f5fe8;
+}
+
+.hermes-pty-terminal {
+  height: 520px;
+  background: #02060f;
+  border-radius: 12px;
+  border: 1px solid #1f3b8a;
+  padding: 8px;
+  overflow: hidden;
+}

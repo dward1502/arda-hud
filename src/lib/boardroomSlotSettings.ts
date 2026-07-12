@@ -82,7 +82,7 @@ export interface BoardroomRoleAssignmentProfile {
 }
 
 export interface BoardroomSlotSettingsDocument {
-  schema_version: 'annunimas.arda_boardroom_slots.v1'
+  schema_version: 'arda.arda_boardroom_slots.v1'
   authority: 'core/state/arda_boardroom_slots.json'
   operator_profile_id: string | null
   updated_at_utc: string
@@ -375,7 +375,7 @@ export function surfaceLayoutsFromDocument(document: BoardroomSlotSettingsDocume
 
 export function createDefaultBoardroomSlotSettings(updatedAtUtc = new Date(0).toISOString()): BoardroomSlotSettingsDocument {
   return {
-    schema_version: 'annunimas.arda_boardroom_slots.v1',
+    schema_version: 'arda.arda_boardroom_slots.v1',
     authority: ARDA_BOARDROOM_SLOT_SETTINGS_RELATIVE_PATH,
     operator_profile_id: null,
     updated_at_utc: updatedAtUtc,
@@ -386,7 +386,7 @@ export function createDefaultBoardroomSlotSettings(updatedAtUtc = new Date(0).to
 export function parseBoardroomSlotSettings(value: unknown): BoardroomSlotSettingsDocument | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
   const record = value as Record<string, unknown>
-  if (record.schema_version !== 'annunimas.arda_boardroom_slots.v1') return null
+  if (record.schema_version !== 'arda.arda_boardroom_slots.v1') return null
   const rawAssignments = Array.isArray(record.assignments) ? record.assignments : []
   const defaults = createDefaultBoardroomSlotSettings(typeof record.updated_at_utc === 'string' ? record.updated_at_utc : new Date(0).toISOString())
   const bySlot = new Map<BoardroomSceneSlotId, BoardroomSlotAssignmentRecord>()
@@ -420,7 +420,7 @@ export function parseBoardroomSlotSettings(value: unknown): BoardroomSlotSetting
   }
 
   return {
-    schema_version: 'annunimas.arda_boardroom_slots.v1',
+    schema_version: 'arda.arda_boardroom_slots.v1',
     authority: 'core/state/arda_boardroom_slots.json',
     operator_profile_id: typeof record.operator_profile_id === 'string' ? record.operator_profile_id : null,
     updated_at_utc: typeof record.updated_at_utc === 'string' ? record.updated_at_utc : defaults.updated_at_utc,

@@ -19,8 +19,8 @@ interface KnowledgeActionContractPanelProps {
   onRunAction?: (actionId: SystemActionId) => void
 }
 
-const SAFE_KNOWLEDGE_ACTION_IDS: SystemActionId[] = ['athena.refresh_digest']
-const GOVERNED_KNOWLEDGE_ACTION_IDS: SystemActionId[] = ['athena.ingest_knowledge', 'athena.promote_policy_ready']
+const SAFE_KNOWLEDGE_ACTION_IDS: SystemActionId[] = ['arda.athena_refresh_digest']
+const GOVERNED_KNOWLEDGE_ACTION_IDS: SystemActionId[] = ['arda.athena_ingest_knowledge', 'arda.athena_promote_policy_ready']
 
 function descriptorById(descriptors: SystemActionDescriptor[], actionId: SystemActionId): SystemActionDescriptor | null {
   return descriptors.find((descriptor) => descriptor.id === actionId) ?? null
@@ -111,7 +111,7 @@ export default function KnowledgeActionContractPanel({
             const busy = busyActionId === actionId
             const canPreview = Boolean(
               onRunAction
-                && actionId === 'athena.promote_policy_ready'
+                && actionId === 'arda.athena_promote_policy_ready'
                 && descriptor
                 && status?.manualRunAvailable
                 && status?.dryRunAvailable,

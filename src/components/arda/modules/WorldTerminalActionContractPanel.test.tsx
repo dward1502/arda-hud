@@ -16,9 +16,9 @@ describe('WorldTerminalActionContractPanel', () => {
       'terminal_tools',
       'terminal_status',
     ])
-    expect(contracts.find((contract) => contract.terminalId === 'terminal_queue')?.safeActionIds).toContain('queue.preview_cleanup')
-    expect(contracts.find((contract) => contract.terminalId === 'terminal_tools')?.governedActionIds).toContain('setup.run_repair_flow')
-    expect(contracts.find((contract) => contract.terminalId === 'terminal_status')?.safeActionIds).toContain('charon.refresh_provider_intelligence')
+    expect(contracts.find((contract) => contract.terminalId === 'terminal_queue')?.safeActionIds).toContain('arda.queue_preview_cleanup')
+    expect(contracts.find((contract) => contract.terminalId === 'terminal_tools')?.governedActionIds).toContain('arda.setup_run_repair_flow')
+    expect(contracts.find((contract) => contract.terminalId === 'terminal_status')?.safeActionIds).toContain('arda.charon_refresh_provider_intelligence')
   })
 
   it('resolves terminal actions into detailed status and receipt evidence', () => {
@@ -31,7 +31,7 @@ describe('WorldTerminalActionContractPanel', () => {
       }),
     )
 
-    expect(details.map((detail) => detail.actionId)).toEqual(['queue.preview_cleanup', 'queue.capture_pivot'])
+    expect(details.map((detail) => detail.actionId)).toEqual(['arda.queue_preview_cleanup', 'arda.queue_capture_pivot'])
     expect(details[0]).toMatchObject({
       label: 'Preview Queue Cleanup',
       currentStatus: 'succeeded',
@@ -75,9 +75,9 @@ describe('WorldTerminalActionContractPanel', () => {
     fireEvent.click(within(panel).getByRole('button', { name: /Run Setup Readiness Check/ }))
     fireEvent.click(within(panel).getByRole('button', { name: /Refresh Provider Intelligence/ }))
 
-    expect(onRunAction).toHaveBeenCalledWith('queue.preview_cleanup')
-    expect(onRunAction).toHaveBeenCalledWith('setup.run_readiness_check')
-    expect(onRunAction).toHaveBeenCalledWith('charon.refresh_provider_intelligence')
+    expect(onRunAction).toHaveBeenCalledWith('arda.queue_preview_cleanup')
+    expect(onRunAction).toHaveBeenCalledWith('arda.setup_run_readiness_check')
+    expect(onRunAction).toHaveBeenCalledWith('arda.charon_refresh_provider_intelligence')
   })
 
   it('shows busy state for a selected terminal action', () => {
@@ -85,7 +85,7 @@ describe('WorldTerminalActionContractPanel', () => {
       <WorldTerminalActionContractPanel
         actionDescriptors={getSystemActionDescriptors()}
         capabilityStatuses={getSystemActionCapabilityStatuses()}
-        busyActionId="setup.run_readiness_check"
+        busyActionId="arda.setup_run_readiness_check"
         message="setup readiness refreshed"
         onRunAction={vi.fn()}
       />,

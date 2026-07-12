@@ -84,7 +84,7 @@ export function getFloatingWorkstationCenteredLayout() {
   }
 }
 
-function FleetFocusedWorkstationView({ fleetViewModel }: { fleetViewModel: FleetViewModel | null }) {
+export function FleetFocusedWorkstationView({ fleetViewModel }: { fleetViewModel: FleetViewModel | null }) {
   if (!fleetViewModel) {
     return (
       <div className="fleet-focused-view fleet-focused-view--empty">

@@ -8,7 +8,7 @@ const FIXED_NOW = '2026-05-18T12:00:00.000Z'
 describe('CITADEL companion display projection', () => {
   it('projects the default ARDA idle state into a textless companion payload', () => {
     expect(toCitadelCompanionPayload(DEFAULT_AGENT_PRESENCE_STATE)).toEqual({
-      schema_version: 'annunimas.citadel.companion.v1',
+      schema_version: 'arda.citadel.companion.v1',
       scenario: 'idle',
       phase: 'idle',
       event: 'idle',
@@ -33,10 +33,10 @@ describe('CITADEL companion display projection', () => {
       inquiry: 'Review six synthesized candidate clusters',
       action: 'Open the Gate 3.5 review packet before queue mutation',
       eventId: 'phase-6f-athena-knowledge',
-      source: 'annunimas',
+      source: 'arda',
       timestamp: FIXED_NOW,
     }, FIXED_NOW)).toEqual({
-      schema_version: 'annunimas.citadel.companion.v1',
+      schema_version: 'arda.citadel.companion.v1',
       scenario: 'collections',
       phase: 'agent_arrival',
       event: 'inquiry',
@@ -48,7 +48,7 @@ describe('CITADEL companion display projection', () => {
       focus: ['athena', 'mnemosyne'],
       urgency: 'normal',
       event_id: 'phase-6f-athena-knowledge',
-      source: 'annunimas',
+      source: 'arda',
       timestamp: FIXED_NOW,
       arda_scenario: 'knowledge',
     })
@@ -65,7 +65,7 @@ describe('CITADEL companion display projection', () => {
       banner: 'Route anomaly requires operator review before autonomous action proceeds',
       action: 'Hold routing change until approved',
       response: 'Operator acknowledgement pending',
-      source: 'annunimas',
+      source: 'arda',
       timestamp: FIXED_NOW,
     })
 
@@ -99,7 +99,7 @@ describe('CITADEL companion display projection', () => {
   it('projects the latest ledger-derived multi-agent presence into both HUD orbit and CITADEL payload', () => {
     const ledger = [
       JSON.stringify({
-        schema: 'annunimas.arda.presence_event.v1',
+        schema: 'arda.arda.presence_event.v1',
         id: 'ignored-human-row',
         timestamp_utc: '2026-05-18T11:59:00.000Z',
         domain: 'knowledge',
@@ -115,7 +115,7 @@ describe('CITADEL companion display projection', () => {
         },
       }),
       JSON.stringify({
-        schema: 'annunimas.arda.presence_event.v1',
+        schema: 'arda.arda.presence_event.v1',
         id: 'gate-3.5s-ledger-smoke',
         timestamp_utc: FIXED_NOW,
         domain: 'knowledge',
@@ -142,7 +142,7 @@ describe('CITADEL companion display projection', () => {
     const state = deriveLatestPresenceStateFromEventLedger(ledger, FIXED_NOW)
     expect(presenceSupportMarkers(state).map((marker) => marker.agent)).toEqual(['arandur', 'mnemosyne', 'hermes'])
     expect(toCitadelCompanionPayload(state, FIXED_NOW)).toMatchObject({
-      schema_version: 'annunimas.citadel.companion.v1',
+      schema_version: 'arda.citadel.companion.v1',
       scenario: 'collections',
       phase: 'agent_arrival',
       event: 'inquiry',
@@ -150,7 +150,7 @@ describe('CITADEL companion display projection', () => {
       support_agents: ['arandur', 'mnemosyne', 'hermes'],
       focus: ['athena'],
       event_id: 'gate-3.5s-ledger-smoke',
-      source: 'annunimas',
+      source: 'arda',
       timestamp: FIXED_NOW,
       arda_scenario: 'knowledge',
     })

@@ -45,7 +45,7 @@ describe('world district urgency', () => {
     const contract = getWorldDistrictContract('district_governance')!
     const result = calculateWorldDistrictUrgency(contract, {
       sections: [section(contract.sourceZoneId, { highlights: ['triad required: autonomy blocked'] })],
-      sourceProvenance: [provenance('governance:core/realm/annunimas.toml')],
+      sourceProvenance: [provenance('governance:core/realm/arda.toml')],
     })
     expect(result.urgency).toBe('blocked')
   })

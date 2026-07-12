@@ -1,42 +1,66 @@
-// sigil: REPAIR
 import { safeTauriInvoke } from './tauriGuard'
+import operatorStore from './operatorStore'
 
-export interface HermesDashboardWindowResult {
-  window_label: string
-  url: string
-  port: number
-  launched_process: boolean
-  already_listening: boolean
+export interface HermesRuntimeWindowResult {
+  readonly window_label: string
+  readonly url: string | null
+  readonly port: number | null
+  readonly launched: boolean
+  readonly ready: boolean
+  readonly identity: string | null
+  readonly spotCount: number
+  readonly failure: string | null
 }
 
-export interface HermesDashboardStatus {
-  url: string
-  host: string
-  port: number
-  port_open: boolean
-  identity_verified: boolean
-  owned_process_running: boolean
-  state: 'offline' | 'starting' | 'ready' | 'blocked' | string
-  message: string
+export interface HermesRuntimeHealthResult {
+  readonly health: ReturnType<typeof operatorStore.current>
+  readonly surfaceAvailable: boolean
 }
 
-export function describeHermesDashboardLaunch(result: HermesDashboardWindowResult): string {
-  const mode = result.launched_process
-    ? 'launched ARDA-owned process'
-    : result.already_listening
-      ? 'attached to verified Hermes listener'
-      : 'focused existing ARDA window'
-  return `Hermes dashboard ${mode}: ${result.url}`
+export async function ensureHermesRuntimeSpots(): Promise<HermesRuntimeWindowResult> {
+  return safeTauriInvoke<HermesRuntimeWindowResult>('ensure_hermes_runtime_spots')
 }
 
-export async function ensureHermesDashboardSurface(): Promise<HermesDashboardWindowResult> {
-  return safeTauriInvoke<HermesDashboardWindowResult>('ensure_hermes_dashboard_surface')
+export async function readHermesRuntimeHealth(): Promise<HermesRuntimeHealthResult> {
+  const status = await safeTauriInvoke<{
+    runtimeAvailable: boolean
+    runtimeIdentity: string | null
+    runtimeReady: boolean
+    runtimeLaunched: boolean
+    runtimeVersion: string | null
+    sessionDirectory: string | null
+    spotsCount: number
+    spotsActive: number
+    url: string | null
+    port: number | null
+    probes: {
+      port: boolean
+      identity: boolean
+      version: boolean
+      sessionDirectory: boolean
+      atLeastOneSpot: boolean
+    }
+    failure: string | null
+  }>('read_hermes_runtime_health')
+
+  operatorStore.patch({
+    runtimeAvailable: status.runtimeAvailable,
+    runtimeIdentity: status.runtimeIdentity,
+    runtimeLaunched: status.runtimeLaunched,
+    runtimeReady: status.runtimeReady,
+    runtimeVersion: status.runtimeVersion,
+    sessionDirectory: status.sessionDirectory,
+    spotsCount: status.spotsCount,
+    spotsActive: status.spotsActive,
+    probes: status.probes,
+  })
+
+  return {
+    health: operatorStore.current,
+    surfaceAvailable: true,
+  }
 }
 
-export async function readHermesDashboardStatus(): Promise<HermesDashboardStatus> {
-  return safeTauriInvoke<HermesDashboardStatus>('read_hermes_dashboard_status')
-}
-
-export async function openHermesDashboardWindow(): Promise<HermesDashboardWindowResult> {
-  return safeTauriInvoke<HermesDashboardWindowResult>('open_hermes_dashboard_window')
+export async function openHermesRuntimeWindow(): Promise<HermesRuntimeWindowResult> {
+  return safeTauriInvoke<HermesRuntimeWindowResult>('open_hermes_runtime_window')
 }

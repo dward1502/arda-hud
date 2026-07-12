@@ -269,3 +269,167 @@
     0 var(--space-2) var(--space-4) rgba(0, 0, 0, 0.4),
     0 0 var(--space-6) rgba(255, 51, 102, 0.2);
 }
+
+.arda-instrument {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  justify-content: center;
+  min-height: 4.2rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.9rem;
+  border: 0.0625rem solid rgba(120, 231, 255, 0.12);
+  background:
+    linear-gradient(180deg, rgba(12, 20, 30, 0.82), rgba(7, 12, 18, 0.94)),
+    radial-gradient(
+      circle at 100% 0,
+      color-mix(in srgb, var(--accent) 8%, transparent),
+      transparent 32%
+    );
+}
+
+.arda-instrument--power {
+  border-color: color-mix(in srgb, var(--accent-secondary) 34%, var(--line));
+}
+
+.arda-instrument--time {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+}
+
+.arda-instrument--routing {
+  border-color: color-mix(in srgb, var(--accent-tertiary) 28%, var(--line));
+}
+
+.arda-instrument__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.arda-instrument__value {
+  font-family: var(--title-font);
+  font-size: clamp(1.05rem, 1vw + 0.8rem, 1.5rem);
+  line-height: 1.05;
+}
+
+.arda-instrument__value--path {
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.arda-instrument__meta {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+
+
+.systems-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-height: 100%;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(120, 231, 255, 0.14);
+  background: rgba(8, 13, 24, 0.9);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 0.75rem 1.5rem rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.systems-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 212, 255, 0.08) 48%,
+    transparent 100%
+  );
+  opacity: 0.16;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.systems-panel__header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.systems-panel__eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.68rem;
+  color: color-mix(in srgb, var(--accent) 70%, white);
+}
+
+.systems-panel__title {
+  margin: 0;
+  font-family: var(--title-font);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.systems-kpi-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.systems-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(
+    180deg,
+    rgba(13, 20, 31, 0.82),
+    rgba(8, 12, 20, 0.92)
+  );
+}
+
+.systems-kpi--good {
+  border-color: rgba(57, 255, 20, 0.2);
+  box-shadow: inset 0 0 1rem rgba(57, 255, 20, 0.06);
+}
+
+.systems-kpi--warn {
+  border-color: rgba(255, 51, 102, 0.26);
+  box-shadow: inset 0 0 1rem rgba(255, 51, 102, 0.08);
+}
+
+.systems-kpi--accent {
+  border-color: rgba(0, 212, 255, 0.22);
+}
+
+.systems-kpi--idle {
+  border-color: rgba(255, 179, 71, 0.24);
+}
+
+.systems-kpi__label {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.systems-kpi__value {
+  font-family: var(--title-font);
+  font-size: 1.25rem;
+}

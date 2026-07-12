@@ -9,7 +9,7 @@ import {
   normalizeHudEvent,
 } from './hudEventSchema'
 
-export const ARDA_PRESENCE_SCHEMA_VERSION = 'annunimas.arda.presence.v1' as const
+export const ARDA_PRESENCE_SCHEMA_VERSION = 'arda.presence.v1' as const
 
 export type ArdaPresenceDomain =
   | 'agent'

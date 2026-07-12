@@ -13,20 +13,20 @@ export type SystemActionId =
   | 'activate_plan'
   | 'approve_human_augmentation'
   | 'record_ceo_council_session'
-  | 'chronos.run_provider_checks'
-  | 'charon.refresh_provider_intelligence'
-  | 'queue.preview_cleanup'
-  | 'queue.capture_pivot'
-  | 'hades.run_nightly'
-  | 'hades.preview_organization_plan'
-  | 'hades.run_link_check'
-  | 'athena.ingest_knowledge'
-  | 'athena.refresh_digest'
-  | 'athena.promote_policy_ready'
-  | 'audit.run_system_audit'
-  | 'audit.run_repeated_audit'
-  | 'setup.run_readiness_check'
-  | 'setup.run_repair_flow'
+  | 'arda.chronos_run_provider_checks'
+  | 'arda.charon_refresh_provider_intelligence'
+  | 'arda.queue_preview_cleanup'
+  | 'arda.queue_capture_pivot'
+  | 'arda.hades_run_nightly'
+  | 'arda.hades_preview_organization_plan'
+  | 'arda.hades_run_link_check'
+  | 'arda.athena_ingest_knowledge'
+  | 'arda.athena_refresh_digest'
+  | 'arda.athena_promote_policy_ready'
+  | 'arda.audit_run_system_audit'
+  | 'arda.audit_run_repeated_audit'
+  | 'arda.setup_run_readiness_check'
+  | 'arda.setup_run_repair_flow'
 
 export type SystemActionRiskLevel = 'read_only' | 'dry_run' | 'governed_mutation'
 export type SystemActionScheduleState = 'scheduled' | 'manual_only' | 'event_driven' | 'not_scheduled'
@@ -161,10 +161,10 @@ function descriptorForAction(action: SystemActionId): SystemActionDescriptor {
 
 const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
   {
-    id: 'chronos.run_provider_checks',
+    id: 'arda.chronos_run_provider_checks',
     label: 'Run CHRONOS Provider Checks',
     owner: 'CHRONOS',
-    executor: 'annunimas-chronos runtime projection',
+    executor: 'arda-chronos runtime projection',
     purpose: 'Refresh feed health and provider/runtime anomaly checks for the operating surface.',
     riskLevel: 'read_only',
     automationEligible: true,
@@ -178,7 +178,7 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
     relatedEvidence: ['core/state/charon_router.json', 'core/state/provider_intelligence.json'],
   },
   {
-    id: 'charon.refresh_provider_intelligence',
+    id: 'arda.charon_refresh_provider_intelligence',
     label: 'Refresh Provider Intelligence',
     owner: 'CHARON',
     executor: 'scripts/refresh_provider_intelligence.py',
@@ -195,10 +195,10 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
     relatedEvidence: ['core/state/charon_router.json', 'core/state/provider_token_usage.json'],
   },
   {
-    id: 'queue.preview_cleanup',
+    id: 'arda.queue_preview_cleanup',
     label: 'Preview Queue Cleanup',
     owner: 'HADES',
-    executor: 'annunimas-cli export autonomy-resume',
+    executor: 'arda-cli export autonomy-resume',
     purpose: 'Summarize queued/completed/cancelled project work before any cleanup or lifecycle action.',
     riskLevel: 'dry_run',
     automationEligible: true,
@@ -212,10 +212,10 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
     relatedEvidence: ['core/projects/tasks/queue.jsonl'],
   },
   {
-    id: 'queue.capture_pivot',
+    id: 'arda.queue_capture_pivot',
     label: 'Capture Task Pivot',
     owner: 'PROMETHEUS',
-    executor: 'annunimas-cli utility task-pivot',
+    executor: 'arda-cli utility task-pivot',
     purpose: 'Record meaningful project pivots into the durable task queue with owner, priority, scope, and glyph metadata.',
     riskLevel: 'governed_mutation',
     automationEligible: false,
@@ -229,7 +229,7 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
     relatedEvidence: ['core/projects/tasks/queue.jsonl'],
   },
   {
-    id: 'hades.run_nightly',
+    id: 'arda.hades_run_nightly',
     label: 'Run HADES Nightly',
     owner: 'HADES',
     executor: 'scripts/hades_nightly_operations.sh',
@@ -246,7 +246,7 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
     relatedEvidence: ['data/hades/organization_plan_last.json', 'data/hades/markdown_link_check_last.md'],
   },
   {
-    id: 'hades.preview_organization_plan',
+    id: 'arda.hades_preview_organization_plan',
     label: 'Preview Organization Plan',
     owner: 'HADES',
     executor: 'scripts/hades_organization_maintenance.sh --plan-only',
@@ -263,7 +263,7 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
     relatedEvidence: ['core/state/hades_nightly_operations.json'],
   },
   {
-    id: 'hades.run_link_check',
+    id: 'arda.hades_run_link_check',
     label: 'Run Link Check',
     owner: 'HADES',
     executor: 'scripts/hades_organization_maintenance.sh --link-check',
@@ -280,7 +280,7 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
     relatedEvidence: ['core/state/hades_nightly_operations.json'],
   },
   {
-    id: 'athena.ingest_knowledge',
+    id: 'arda.athena_ingest_knowledge',
     label: 'Ingest Knowledge Notes',
     owner: 'ATHENA',
     executor: 'ATHENA knowledge triage registry',
@@ -297,10 +297,10 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
     relatedEvidence: ['human/', 'data/athena/digest.jsonl'],
   },
   {
-    id: 'athena.refresh_digest',
+    id: 'arda.athena_refresh_digest',
     label: 'Refresh ATHENA Digest',
     owner: 'ATHENA',
-    executor: 'annunimas-athena runtime projection',
+    executor: 'arda-athena runtime projection',
     purpose: 'Update digest, deep graph, policy readiness, and source pressure projections.',
     riskLevel: 'read_only',
     automationEligible: true,
@@ -314,7 +314,7 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
     relatedEvidence: ['data/athena/deep_graph.jsonl', 'data/athena/policy_readiness.jsonl'],
   },
   {
-    id: 'athena.promote_policy_ready',
+    id: 'arda.athena_promote_policy_ready',
     label: 'Promote Policy-Ready Knowledge',
     owner: 'ATHENA',
     executor: 'ATHENA policy readiness queue',
@@ -331,7 +331,7 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
     relatedEvidence: ['core/state/knowledge_triage_registry.jsonl'],
   },
   {
-    id: 'audit.run_system_audit',
+    id: 'arda.audit_run_system_audit',
     label: 'Run System Audit',
     owner: 'WARDEN',
     executor: 'scripts/audit/system_audit.py',
@@ -348,7 +348,7 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
     relatedEvidence: ['audit/'],
   },
   {
-    id: 'audit.run_repeated_audit',
+    id: 'arda.audit_run_repeated_audit',
     label: 'Run Repeated Audit',
     owner: 'CHRONOS',
     executor: 'scripts/audit/repeated_audit.py',
@@ -365,10 +365,10 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
     relatedEvidence: ['core/state/hades_nightly_operations.json'],
   },
   {
-    id: 'setup.run_readiness_check',
+    id: 'arda.setup_run_readiness_check',
     label: 'Run Setup Readiness Check',
     owner: 'CLI',
-    executor: 'annunimas-cli setup readiness surface',
+    executor: 'arda-cli setup readiness surface',
     purpose: 'Refresh onboarding, local service, config, and portability readiness.',
     riskLevel: 'read_only',
     automationEligible: true,
@@ -382,7 +382,7 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
     relatedEvidence: ['config/', 'core/state/operator_runtime_status.json'],
   },
   {
-    id: 'setup.run_repair_flow',
+    id: 'arda.setup_run_repair_flow',
     label: 'Run Setup Repair Flow',
     owner: 'CLI',
     executor: 'setup repair flow / operator-guided remediation',
@@ -495,45 +495,45 @@ function backendReceiptForDescriptor(
   let failureReason = 'none observed'
 
   switch (descriptor.id) {
-    case 'chronos.run_provider_checks':
+    case 'arda.chronos_run_provider_checks':
       source = chronosRuntime
       currentStatus = statusFromGate(source?.status) ?? (source ? 'succeeded' : undefined)
       break
-    case 'charon.refresh_provider_intelligence':
+    case 'arda.charon_refresh_provider_intelligence':
       source = providerIntelligence
       currentStatus = source ? 'succeeded' : undefined
       break
-    case 'queue.preview_cleanup':
-    case 'queue.capture_pivot':
+    case 'arda.queue_preview_cleanup':
+    case 'arda.queue_capture_pivot':
       source = queueSummary
       currentStatus = source ? (descriptor.riskLevel === 'governed_mutation' ? 'blocked' : 'succeeded') : undefined
       break
-    case 'hades.run_nightly':
+    case 'arda.hades_run_nightly':
       source = hadesNightlyOperations
       currentStatus = statusFromGate(source?.status)
       break
-    case 'hades.preview_organization_plan':
+    case 'arda.hades_preview_organization_plan':
       source = hadesNightlyOperations
       command = commandReceipt(source, 'hades_organization_maintenance')
       currentStatus = statusFromGate(source?.status)
       resultPath = asString(nestedRecord(source ?? {}, 'artifacts')?.organization_plan) ?? resultPath
       receiptPath = resultPath
       break
-    case 'hades.run_link_check':
+    case 'arda.hades_run_link_check':
       source = hadesNightlyOperations
       command = commandReceipt(source, 'hades_organization_maintenance')
       currentStatus = statusFromGate(source?.status)
       resultPath = asString(nestedRecord(source ?? {}, 'artifacts')?.markdown_link_check) ?? resultPath
       receiptPath = resultPath
       break
-    case 'audit.run_system_audit':
+    case 'arda.audit_run_system_audit':
       source = hadesNightlyOperations
       command = commandReceipt(source, 'system_audit')
       currentStatus = statusFromGate(source?.status)
       resultPath = asString(nestedRecord(source ?? {}, 'artifacts')?.system_audit_summary) ?? resultPath
       receiptPath = resultPath
       break
-    case 'audit.run_repeated_audit':
+    case 'arda.audit_run_repeated_audit':
       source = repeatedAuditStatus ?? hadesNightlyOperations
       command = repeatedAuditStatus ? null : commandReceipt(source, 'repeated_audit')
       currentStatus = repeatedAuditStatus
@@ -544,13 +544,13 @@ function backendReceiptForDescriptor(
         ?? resultPath
       receiptPath = resultPath
       break
-    case 'setup.run_readiness_check':
+    case 'arda.setup_run_readiness_check':
       source = setupConsoleReadiness
       command = commandReceipt(hadesNightlyOperations, 'setup_console_readiness')
       currentStatus = statusFromGate(source?.gate_status) ?? statusFromGate(command?.exit_code === 0 ? 'pass' : undefined)
       receiptPath = asString(command?.receipt) ?? receiptPath
       break
-    case 'setup.run_repair_flow':
+    case 'arda.setup_run_repair_flow':
       source = setupRepairPreflight ?? setupConsoleReadiness
       currentStatus = setupRepairPreflight
         ? statusFromGate(source?.gate_status) ?? statusFromGate(source?.status)
@@ -558,12 +558,12 @@ function backendReceiptForDescriptor(
           ? 'blocked'
           : undefined
       break
-    case 'athena.refresh_digest':
+    case 'arda.athena_refresh_digest':
       source = athenaRuntime
       currentStatus = source ? (statusFromGate(source.status) ?? 'succeeded') : undefined
       break
-    case 'athena.ingest_knowledge':
-    case 'athena.promote_policy_ready':
+    case 'arda.athena_ingest_knowledge':
+    case 'arda.athena_promote_policy_ready':
       source = athenaRuntime ?? asRecord(receipts.knowledgeTriage)
       currentStatus = source ? 'blocked' : undefined
       break
@@ -716,6 +716,14 @@ export interface LocalFileActionInvokeResult {
   path: string
 }
 
+export interface LocalActionInvokeResult {
+  ok?: boolean
+  message?: string | null
+  receiptPath?: string | null
+  resultPath?: string | null
+  generatedAt?: string | null
+}
+
 function stringPayload(payload: Record<string, unknown> | undefined, snakeKey: string, camelKey = snakeKey): string {
   const value = payload?.[snakeKey] ?? payload?.[camelKey]
   return typeof value === 'string' ? value : ''
@@ -809,70 +817,70 @@ function formatActionError(error: unknown): string {
 
 function localActionDefaults(action: SystemActionId): { command: string; receiptPath: string; successMessage: string; failureMessage: string } | null {
   switch (action) {
-    case 'chronos.run_provider_checks':
+    case 'arda.chronos_run_provider_checks':
       return {
         command: 'run_chronos_provider_checks',
         receiptPath: 'core/state/chronos_runtime.json',
         successMessage: 'CHRONOS provider checks refreshed',
         failureMessage: 'CHRONOS provider checks failed',
       }
-    case 'charon.refresh_provider_intelligence':
+    case 'arda.charon_refresh_provider_intelligence':
       return {
         command: 'run_charon_provider_intelligence_refresh',
         receiptPath: 'core/state/provider_intelligence.json',
         successMessage: 'CHARON provider intelligence refreshed',
         failureMessage: 'CHARON provider intelligence refresh failed',
       }
-    case 'queue.preview_cleanup':
+    case 'arda.queue_preview_cleanup':
       return {
         command: 'run_queue_cleanup_preview',
         receiptPath: 'core/state/queue_summary.json',
         successMessage: 'queue cleanup preview refreshed',
         failureMessage: 'queue cleanup preview failed',
       }
-    case 'hades.run_nightly':
+    case 'arda.hades_run_nightly':
       return {
         command: 'run_hades_recurring_maintenance',
         receiptPath: 'core/state/hades_nightly_operations.json',
         successMessage: 'HADES recurring maintenance refreshed',
         failureMessage: 'HADES recurring maintenance failed',
       }
-    case 'audit.run_repeated_audit':
+    case 'arda.audit_run_repeated_audit':
       return {
         command: 'run_repeated_audit_preview',
         receiptPath: 'core/state/repeated_audit_status.json',
         successMessage: 'repeated audit preview refreshed',
         failureMessage: 'repeated audit preview failed',
       }
-    case 'setup.run_readiness_check':
+    case 'arda.setup_run_readiness_check':
       return {
         command: 'run_setup_readiness_check',
         receiptPath: 'core/state/setup_console_readiness.json',
         successMessage: 'setup readiness refreshed',
         failureMessage: 'setup readiness refresh failed',
       }
-    case 'setup.run_repair_flow':
+    case 'arda.setup_run_repair_flow':
       return {
         command: 'run_setup_repair_preflight',
         receiptPath: 'audit/setup-console-runs/arda-hud-repair-preflight-last/setup_console_readiness_receipt.json',
         successMessage: 'setup repair preflight refreshed',
         failureMessage: 'setup repair preflight failed',
       }
-    case 'athena.ingest_knowledge':
+    case 'arda.athena_ingest_knowledge':
       return {
         command: 'run_athena_knowledge_ingestion',
         receiptPath: 'core/state/knowledge_triage_registry.jsonl',
         successMessage: 'ATHENA knowledge ingestion refreshed',
         failureMessage: 'ATHENA knowledge ingestion failed',
       }
-    case 'athena.refresh_digest':
+    case 'arda.athena_refresh_digest':
       return {
         command: 'run_athena_digest_refresh',
         receiptPath: 'core/state/athena_runtime.json',
         successMessage: 'ATHENA digest refreshed',
         failureMessage: 'ATHENA digest refresh failed',
       }
-    case 'athena.promote_policy_ready':
+    case 'arda.athena_promote_policy_ready':
       return {
         command: 'run_athena_policy_readiness_preview',
         receiptPath: 'data/athena/policy_readiness.jsonl',
@@ -890,16 +898,16 @@ const tauriLocalCliAdapter: SystemActionAdapter = {
   canHandle: (action) =>
     action === 'approve_human_augmentation' ||
     action === 'record_ceo_council_session' ||
-    action === 'chronos.run_provider_checks' ||
-    action === 'charon.refresh_provider_intelligence' ||
-    action === 'queue.preview_cleanup' ||
-    action === 'hades.run_nightly' ||
-    action === 'audit.run_repeated_audit' ||
-    action === 'setup.run_readiness_check' ||
-    action === 'setup.run_repair_flow' ||
-    action === 'athena.ingest_knowledge' ||
-    action === 'athena.refresh_digest' ||
-    action === 'athena.promote_policy_ready',
+    action === 'arda.chronos_run_provider_checks' ||
+    action === 'arda.charon_refresh_provider_intelligence' ||
+    action === 'arda.queue_preview_cleanup' ||
+    action === 'arda.hades_run_nightly' ||
+    action === 'arda.audit_run_repeated_audit' ||
+    action === 'arda.setup_run_readiness_check' ||
+    action === 'arda.setup_run_repair_flow' ||
+    action === 'arda.athena_ingest_knowledge' ||
+    action === 'arda.athena_refresh_digest' ||
+    action === 'arda.athena_promote_policy_ready',
   execute: async (action, context) => {
     if (action === 'approve_human_augmentation') {
       const numenorPath = requiredArdaRoot(context.payload)
@@ -969,7 +977,7 @@ const tauriLocalCliAdapter: SystemActionAdapter = {
       }
 
       if (
-        action === 'setup.run_repair_flow' &&
+        action === 'arda.setup_run_repair_flow' &&
         context.payload?.repairExecutionConfirmation === 'RUN_SETUP_REPAIR_FLOW'
       ) {
         command = 'run_setup_repair_execution_gate'

@@ -59,7 +59,7 @@ describe('boardroom presence state', () => {
     const state = derivePresenceStateFromArdaPresence({
       id: 'evt-123',
       timestamp: FIXED_NOW,
-      source: 'annunimas',
+      source: 'arda',
       domain: 'security',
       kind: 'presence.agent_message',
       severity: 'warn',
@@ -92,7 +92,7 @@ describe('boardroom presence state', () => {
       urgency: 'high',
       banner: 'Review anomalous route change before action.',
       eventId: 'evt-123',
-      source: 'annunimas',
+      source: 'arda',
       timestamp: FIXED_NOW,
     })
     expect(state).not.toHaveProperty('transport')
@@ -100,10 +100,10 @@ describe('boardroom presence state', () => {
 
   it('projects the latest append-only presence-event ledger row into a bounded HUD state', () => {
     const ledger = [
-      '{"id":"presence-old","schema":"annunimas.arda.presence_event.v1","kind":"presence.agent_state","domain":"agent","timestamp_utc":"2026-05-18T10:00:00Z","entity":{"agent":"athena","mission_id":"mission-1"},"scene":{"presence":{"attention":"focused","mode":"advising","accent":"gold","anchor_target":"boardroom.hologram_anchor"}},"trace":{"correlation_id":"old"}}',
+      '{"id":"presence-old","schema":"arda.arda.presence_event.v1","kind":"presence.agent_state","domain":"agent","timestamp_utc":"2026-05-18T10:00:00Z","entity":{"agent":"athena","mission_id":"mission-1"},"scene":{"presence":{"attention":"focused","mode":"advising","accent":"gold","anchor_target":"boardroom.hologram_anchor"}},"trace":{"correlation_id":"old"}}',
       'not-json',
-      '{"id":"ignored","schema":"annunimas.arda.presence_event.v1","kind":"presence.system_event","domain":"system","timestamp_utc":"2026-05-18T13:00:00Z","entity":{"agent":"warden"},"scene":{"presence":{"attention":"critical","mode":"escalating","accent":"red","anchor_target":"boardroom.hologram_anchor"}}}',
-      '{"id":"presence-new","schema":"annunimas.arda.presence_event.v1","kind":"presence.agent_state","domain":"agent","timestamp_utc":"2026-05-18T12:00:00Z","entity":{"agent":"warden","mission_id":"mission-2"},"scene":{"presence":{"attention":"elevated","mode":"escalating","accent":"amber","anchor_target":"boardroom.hologram_anchor"}},"trace":{"correlation_id":"gate-3-5-o"}}',
+      '{"id":"ignored","schema":"arda.arda.presence_event.v1","kind":"presence.system_event","domain":"system","timestamp_utc":"2026-05-18T13:00:00Z","entity":{"agent":"warden"},"scene":{"presence":{"attention":"critical","mode":"escalating","accent":"red","anchor_target":"boardroom.hologram_anchor"}}}',
+      '{"id":"presence-new","schema":"arda.arda.presence_event.v1","kind":"presence.agent_state","domain":"agent","timestamp_utc":"2026-05-18T12:00:00Z","entity":{"agent":"warden","mission_id":"mission-2"},"scene":{"presence":{"attention":"elevated","mode":"escalating","accent":"amber","anchor_target":"boardroom.hologram_anchor"}},"trace":{"correlation_id":"gate-3-5-o"}}',
     ].join('\n')
 
     expect(deriveLatestPresenceStateFromEventLedger(ledger, FIXED_NOW)).toEqual({
@@ -117,13 +117,13 @@ describe('boardroom presence state', () => {
       eventId: 'presence-new',
       missionId: 'mission-2',
       anchorTarget: 'boardroom.hologram_anchor',
-      source: 'annunimas',
+      source: 'arda',
       timestamp: '2026-05-18T12:00:00.000Z',
     })
   })
 
   it('keeps the primary agent focused while preserving selected mission and anchor cues', () => {
-    const ledger = '{"id":"presence-mission-cue","schema":"annunimas.arda.presence_event.v1","kind":"presence.agent_state","domain":"mission","timestamp_utc":"2026-05-18T11:58:00Z","entity":{"agent":"athena","mission_id":"mission-arandur-presence-scene"},"scene":{"presence":{"attention":"focused","mode":"coordinating","accent":"cyan","anchor_target":"boardroom.view_desk_control_panel","support_agents":["hermes","charon"],"focus_agents":["hermes"]}},"trace":{"correlation_id":"gate-4-2-presence"}}'
+    const ledger = '{"id":"presence-mission-cue","schema":"arda.arda.presence_event.v1","kind":"presence.agent_state","domain":"mission","timestamp_utc":"2026-05-18T11:58:00Z","entity":{"agent":"athena","mission_id":"mission-arandur-presence-scene"},"scene":{"presence":{"attention":"focused","mode":"coordinating","accent":"cyan","anchor_target":"boardroom.view_desk_control_panel","support_agents":["hermes","charon"],"focus_agents":["hermes"]}},"trace":{"correlation_id":"gate-4-2-presence"}}'
 
     expect(deriveLatestPresenceStateFromEventLedger(ledger, FIXED_NOW)).toMatchObject({
       scenario: 'routing',
@@ -138,7 +138,7 @@ describe('boardroom presence state', () => {
   })
 
   it('reports live presence ledger freshness metadata for the boardroom indicator', () => {
-    const ledger = '{"id":"presence-fresh","schema":"annunimas.arda.presence_event.v1","kind":"presence.agent_state","domain":"agent","timestamp_utc":"2026-05-18T11:55:00Z","entity":{"agent":"athena","mission_id":"mission-3"},"scene":{"presence":{"attention":"focused","mode":"advising","accent":"gold","anchor_target":"boardroom.hologram_anchor"}},"trace":{"correlation_id":"fresh"}}'
+    const ledger = '{"id":"presence-fresh","schema":"arda.arda.presence_event.v1","kind":"presence.agent_state","domain":"agent","timestamp_utc":"2026-05-18T11:55:00Z","entity":{"agent":"athena","mission_id":"mission-3"},"scene":{"presence":{"attention":"focused","mode":"advising","accent":"gold","anchor_target":"boardroom.hologram_anchor"}},"trace":{"correlation_id":"fresh"}}'
 
     expect(derivePresenceLedgerProjection(ledger, FIXED_NOW)).toEqual({
       state: {
@@ -152,7 +152,7 @@ describe('boardroom presence state', () => {
         eventId: 'presence-fresh',
         missionId: 'mission-3',
         anchorTarget: 'boardroom.hologram_anchor',
-        source: 'annunimas',
+        source: 'arda',
         timestamp: '2026-05-18T11:55:00.000Z',
       },
       status: {
@@ -172,7 +172,7 @@ describe('boardroom presence state', () => {
   it('reports fallback status when the presence ledger is empty or unusable', () => {
     const projection = derivePresenceLedgerProjection([
       'not-json',
-      '{"id":"ignored","schema":"annunimas.arda.presence_event.v1","kind":"presence.system_event","timestamp_utc":"2026-05-18T11:59:00Z"}',
+      '{"id":"ignored","schema":"arda.arda.presence_event.v1","kind":"presence.system_event","timestamp_utc":"2026-05-18T11:59:00Z"}',
     ].join('\n'), FIXED_NOW)
 
     expect(projection.state).toEqual(DEFAULT_AGENT_PRESENCE_STATE)
@@ -187,7 +187,7 @@ describe('boardroom presence state', () => {
   })
 
   it('marks old live ledger records as stale without discarding their state', () => {
-    const ledger = '{"id":"presence-stale","schema":"annunimas.arda.presence_event.v1","kind":"presence.agent_state","domain":"agent","timestamp_utc":"2026-05-18T11:00:00Z","entity":{"agent":"charon","mission_id":"mission-4"},"scene":{"presence":{"attention":"focused","mode":"coordinating","accent":"cyan","anchor_target":"boardroom.hologram_anchor"}},"trace":{"correlation_id":"stale"}}'
+    const ledger = '{"id":"presence-stale","schema":"arda.arda.presence_event.v1","kind":"presence.agent_state","domain":"agent","timestamp_utc":"2026-05-18T11:00:00Z","entity":{"agent":"charon","mission_id":"mission-4"},"scene":{"presence":{"attention":"focused","mode":"coordinating","accent":"cyan","anchor_target":"boardroom.hologram_anchor"}},"trace":{"correlation_id":"stale"}}'
     const projection = derivePresenceLedgerProjection(ledger, FIXED_NOW)
 
     expect(projection.state.primaryAgent).toBe('charon')

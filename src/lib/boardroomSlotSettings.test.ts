@@ -33,7 +33,7 @@ describe('boardroom slot settings', () => {
   it('creates a complete slot contract document with stable scene slot ids', () => {
     const document = createDefaultBoardroomSlotSettings('2026-05-22T00:00:00.000Z')
 
-    expect(document.schema_version).toBe('annunimas.arda_boardroom_slots.v1')
+    expect(document.schema_version).toBe('arda.arda_boardroom_slots.v1')
     expect(document.authority).toBe(ARDA_BOARDROOM_SLOT_SETTINGS_RELATIVE_PATH)
     expect(document.assignments.map((assignment) => assignment.slot_id)).toEqual([...BOARDROOM_SCENE_SLOT_IDS])
     expect(document.assignments[0]).toMatchObject({
@@ -56,7 +56,7 @@ describe('boardroom slot settings', () => {
 
   it('normalizes partial workspace documents without losing local placeholders', () => {
     const parsed = parseBoardroomSlotSettings({
-      schema_version: 'annunimas.arda_boardroom_slots.v1',
+      schema_version: 'arda.arda_boardroom_slots.v1',
       updated_at_utc: '2026-05-22T01:00:00.000Z',
       assignments: [
         {
@@ -134,9 +134,9 @@ describe('boardroom slot settings', () => {
       path: ARDA_BOARDROOM_SLOT_SETTINGS_RELATIVE_PATH,
     })
 
-    const result = await loadBoardroomSlotSettings('/annunimas')
+    const result = await loadBoardroomSlotSettings('/arda')
 
-    expect(mockedReadFile).toHaveBeenCalledWith(`/annunimas/${ARDA_BOARDROOM_SLOT_SETTINGS_RELATIVE_PATH}`)
+    expect(mockedReadFile).toHaveBeenCalledWith(`/arda/${ARDA_BOARDROOM_SLOT_SETTINGS_RELATIVE_PATH}`)
     expect(result.mode).toBe('workspace')
     expect(result.assignments.monitor_left_1).toBe('governance_guardhouse')
   })
@@ -144,7 +144,7 @@ describe('boardroom slot settings', () => {
   it('saves assignments through the scoped write IPC contract only', async () => {
     mockedWriteScopedFile.mockResolvedValueOnce({ success: true, content: 'ok', error: null, path: ARDA_BOARDROOM_SLOT_SETTINGS_RELATIVE_PATH })
 
-    const result = await saveBoardroomSlotSettings('/annunimas', {
+    const result = await saveBoardroomSlotSettings('/arda', {
       ...DEFAULT_BOARDROOM_SCENE_SLOT_ASSIGNMENTS,
       view_desk_aux: 'hermes_dashboard',
     })
@@ -152,7 +152,7 @@ describe('boardroom slot settings', () => {
     expect(result.success).toBe(true)
     expect(mockedWriteScopedFile).toHaveBeenCalledOnce()
     const [rootPath, relativePath, content] = mockedWriteScopedFile.mock.calls[0]
-    expect(rootPath).toBe('/annunimas')
+    expect(rootPath).toBe('/arda')
     expect(relativePath).toBe(ARDA_BOARDROOM_SLOT_SETTINGS_RELATIVE_PATH)
     expect(JSON.parse(content).assignments.find((assignment: { slot_id: string }) => assignment.slot_id === 'view_desk_aux').source_zone_id).toBe('hermes_dashboard')
   })
@@ -174,7 +174,7 @@ describe('boardroom slot settings', () => {
       },
     }, '2026-06-01T01:00:00.000Z')
 
-    await saveBoardroomSlotSettingsDocument('/annunimas', updated)
+    await saveBoardroomSlotSettingsDocument('/arda', updated)
 
     const [, , content] = mockedWriteScopedFile.mock.calls[0]
     const saved = JSON.parse(content)
@@ -233,7 +233,7 @@ describe('boardroom slot settings', () => {
 
   it('normalizes role-only assignment documents for backward-compatible saves', () => {
     const parsed = parseBoardroomSlotSettings({
-      schema_version: 'annunimas.arda_boardroom_slots.v1',
+      schema_version: 'arda.arda_boardroom_slots.v1',
       updated_at_utc: '2026-06-01T04:00:00.000Z',
       assignments: [
         {

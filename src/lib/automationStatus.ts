@@ -9,7 +9,7 @@ export interface AutomationStatusCheck {
 }
 
 export interface AutomationStatusSurface {
-  schema_version: 'annunimas.arda.automation_status_surface.v1'
+  schema_version: 'arda.arda.automation_status_surface.v1'
   authority: 'arda_automation_status_surface'
   generated_at_utc: string
   posture: 'passing' | 'held' | 'warning' | 'unknown'
@@ -91,7 +91,7 @@ export function deriveAutomationStatusSurface(
   const executionAllowed = evalStatus === 'pass' && (!holdPresent || holdExecutionAllowed)
 
   return {
-    schema_version: 'annunimas.arda.automation_status_surface.v1',
+    schema_version: 'arda.arda.automation_status_surface.v1',
     authority: 'arda_automation_status_surface',
     generated_at_utc: now,
     posture: postureFor(evalStatus, holdPresent),

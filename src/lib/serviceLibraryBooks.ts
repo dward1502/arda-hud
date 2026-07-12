@@ -2,7 +2,7 @@
 export type ServiceLibraryBookFreshness = 'fresh' | 'stale' | 'unknown'
 
 export interface ServiceLibraryBook {
-  schema_version: 'annunimas.arda.service_library_book.v1'
+  schema_version: 'arda.arda.service_library_book.v1'
   id: string
   title: string
   provider: string
@@ -51,12 +51,12 @@ function previewRows(value: unknown): Array<{ label: string; value: string }> {
 
 export function parseServiceLibraryBook(value: unknown): ServiceLibraryBook | null {
   if (!isRecord(value)) return null
-  if (value.schema_version !== 'annunimas.arda.service_library_book.v1') return null
+  if (value.schema_version !== 'arda.arda.service_library_book.v1') return null
   const adapterHints = isRecord(value.adapter_hints) ? value.adapter_hints : {}
   const provenance = Array.isArray(value.provenance) ? value.provenance : []
 
   return {
-    schema_version: 'annunimas.arda.service_library_book.v1',
+    schema_version: 'arda.arda.service_library_book.v1',
     id: stringValue(value.id),
     title: stringValue(value.title),
     provider: stringValue(value.provider),

@@ -19,7 +19,7 @@ describe('SourceRefreshAffordance', () => {
 
     expect(screen.getByText('Refresh operator runtime projection')).toBeInTheDocument()
     expect(screen.getByText('Projection refresh / display-only')).toBeInTheDocument()
-    expect(screen.getByText('cargo run -p annunimas-cli -- utility operator-runtime-status')).toBeInTheDocument()
+    expect(screen.getByText('cargo run -p arda-cli -- utility operator-runtime-status')).toBeInTheDocument()
   })
 
   it('renders approval-gated queue guidance without a command', () => {

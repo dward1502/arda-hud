@@ -9,8 +9,8 @@ describe('RoutingActionContractPanel', () => {
     const contract = buildRoutingActionContract()
 
     expect(contract.safeActionIds).toEqual([
-      'chronos.run_provider_checks',
-      'charon.refresh_provider_intelligence',
+      'arda.chronos_run_provider_checks',
+      'arda.charon_refresh_provider_intelligence',
     ])
     expect(contract.governedMutation.status).toBe('not exposed')
     expect(contract.evidencePaths).toContain('core/state/charon_router.json')
@@ -36,7 +36,7 @@ describe('RoutingActionContractPanel', () => {
     expect(within(panel).getByText(/Provider reroute: not exposed/)).toBeTruthy()
 
     fireEvent.click(within(panel).getByRole('button', { name: /Refresh Provider Intelligence/ }))
-    expect(onRunAction).toHaveBeenCalledWith('charon.refresh_provider_intelligence')
+    expect(onRunAction).toHaveBeenCalledWith('arda.charon_refresh_provider_intelligence')
   })
 
   it('shows busy state for provider checks', () => {
@@ -44,7 +44,7 @@ describe('RoutingActionContractPanel', () => {
       <RoutingActionContractPanel
         actionDescriptors={getSystemActionDescriptors()}
         capabilityStatuses={getSystemActionCapabilityStatuses()}
-        busyActionId="chronos.run_provider_checks"
+        busyActionId="arda.chronos_run_provider_checks"
         message="CHRONOS provider checks refreshed"
         onRunAction={vi.fn()}
       />,

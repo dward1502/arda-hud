@@ -9,9 +9,9 @@ describe('OperationsActionContractPanel', () => {
     const contracts = buildOperationsActionContracts()
 
     expect(contracts).toHaveLength(3)
-    expect(contracts.find((contract) => contract.laneId === 'hades_maintenance')?.safeActionIds).toContain('hades.run_link_check')
-    expect(contracts.find((contract) => contract.laneId === 'audit_evidence')?.safeActionIds).toContain('audit.run_repeated_audit')
-    expect(contracts.find((contract) => contract.laneId === 'setup_readiness')?.governedActionIds).toContain('setup.run_repair_flow')
+    expect(contracts.find((contract) => contract.laneId === 'hades_maintenance')?.safeActionIds).toContain('arda.hades_run_link_check')
+    expect(contracts.find((contract) => contract.laneId === 'audit_evidence')?.safeActionIds).toContain('arda.audit_run_repeated_audit')
+    expect(contracts.find((contract) => contract.laneId === 'setup_readiness')?.governedActionIds).toContain('arda.setup_run_repair_flow')
   })
 
   it('exposes read-only and dry-run operations as runnable while repair remains governed', () => {
@@ -49,7 +49,7 @@ describe('OperationsActionContractPanel', () => {
     expect(within(panel).getByText(/operator_approval_required_for_repair/)).toBeTruthy()
 
     fireEvent.click(within(panel).getByRole('button', { name: /Run Link Check/ }))
-    expect(onRunAction).toHaveBeenCalledWith('hades.run_link_check')
+    expect(onRunAction).toHaveBeenCalledWith('arda.hades_run_link_check')
   })
 
   it('shows busy state for an operations action', () => {
@@ -57,7 +57,7 @@ describe('OperationsActionContractPanel', () => {
       <OperationsActionContractPanel
         actionDescriptors={getSystemActionDescriptors()}
         capabilityStatuses={getSystemActionCapabilityStatuses()}
-        busyActionId="audit.run_repeated_audit"
+        busyActionId="arda.audit_run_repeated_audit"
         message="repeated audit preview refreshed"
         onRunAction={vi.fn()}
       />,

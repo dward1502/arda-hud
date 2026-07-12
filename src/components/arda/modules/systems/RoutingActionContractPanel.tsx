@@ -11,8 +11,8 @@ interface RoutingActionContractPanelProps {
 }
 
 const SAFE_ROUTING_ACTION_IDS: SystemActionId[] = [
-  'chronos.run_provider_checks',
-  'charon.refresh_provider_intelligence',
+  'arda.chronos_run_provider_checks',
+  'arda.charon_refresh_provider_intelligence',
 ]
 
 function descriptorById(descriptors: SystemActionDescriptor[], actionId: SystemActionId): SystemActionDescriptor | null {

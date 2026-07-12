@@ -22,8 +22,8 @@ interface PlanningActionContractPanelProps {
   onRunAction?: (actionId: SystemActionId) => void
 }
 
-const QUEUE_PREVIEW_ACTION_ID: SystemActionId = 'queue.preview_cleanup'
-const TASK_PIVOT_ACTION_ID: SystemActionId = 'queue.capture_pivot'
+const QUEUE_PREVIEW_ACTION_ID: SystemActionId = 'arda.queue_preview_cleanup'
+const TASK_PIVOT_ACTION_ID: SystemActionId = 'arda.queue_capture_pivot'
 
 function shellQuote(value: string): string {
   return `'${value.replace(/'/g, "'\"'\"'")}'`
@@ -46,7 +46,7 @@ export function buildPlanningTaskPivotPreview(
   return {
     ...preview,
     command: [
-      'cargo run -p annunimas-cli -- utility task-pivot',
+      'cargo run -p arda-cli -- utility task-pivot',
       shellQuote(preview.title),
       '--owner', preview.owner,
       '--priority', preview.priority,
@@ -115,7 +115,7 @@ export default function PlanningActionContractPanel({
           </div>
           <p>{taskPivotDescriptor?.purpose ?? 'Record a meaningful project pivot into the durable task queue after operator intent is clear.'}</p>
           <dl className="operating-surface-capability-contract">
-            <div><dt>Executor</dt><dd>{taskPivotDescriptor?.executor ?? 'annunimas-cli utility task-pivot'}</dd></div>
+            <div><dt>Executor</dt><dd>{taskPivotDescriptor?.executor ?? 'arda-cli utility task-pivot'}</dd></div>
             <div><dt>Gate</dt><dd>{taskPivotDescriptor?.governanceGate ?? 'operator_intent_required'}</dd></div>
             <div><dt>Status</dt><dd>{taskPivotStatus?.currentStatus ?? 'blocked'}</dd></div>
             <div><dt>Receipt</dt><dd>{taskPivotStatus?.receiptPath ?? taskPivotDescriptor?.receiptPath ?? 'core/state/queue_summary.json'}</dd></div>

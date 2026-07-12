@@ -8,8 +8,8 @@ describe('KnowledgeActionContractPanel', () => {
   it('defines safe ATHENA refresh and governed knowledge mutations', () => {
     const contract = buildKnowledgeActionContract()
 
-    expect(contract.safeActionIds).toEqual(['athena.refresh_digest'])
-    expect(contract.governedActionIds).toEqual(['athena.ingest_knowledge', 'athena.promote_policy_ready'])
+    expect(contract.safeActionIds).toEqual(['arda.athena_refresh_digest'])
+    expect(contract.governedActionIds).toEqual(['arda.athena_ingest_knowledge', 'arda.athena_promote_policy_ready'])
     expect(contract.evidencePaths).toContain('core/state/knowledge_triage_registry.jsonl')
   })
 
@@ -47,8 +47,8 @@ describe('KnowledgeActionContractPanel', () => {
 
     fireEvent.click(within(panel).getByRole('button', { name: /Refresh ATHENA Digest/ }))
     fireEvent.click(within(panel).getByRole('button', { name: /Preview Promote Policy-Ready Knowledge/ }))
-    expect(onRunAction).toHaveBeenNthCalledWith(1, 'athena.refresh_digest')
-    expect(onRunAction).toHaveBeenNthCalledWith(2, 'athena.promote_policy_ready')
+    expect(onRunAction).toHaveBeenNthCalledWith(1, 'arda.athena_refresh_digest')
+    expect(onRunAction).toHaveBeenNthCalledWith(2, 'arda.athena_promote_policy_ready')
   })
 
   it('shows busy state for digest refresh', () => {
@@ -56,7 +56,7 @@ describe('KnowledgeActionContractPanel', () => {
       <KnowledgeActionContractPanel
         actionDescriptors={getSystemActionDescriptors()}
         capabilityStatuses={getSystemActionCapabilityStatuses()}
-        busyActionId="athena.refresh_digest"
+        busyActionId="arda.athena_refresh_digest"
         message="ATHENA digest refreshed"
         onRunAction={vi.fn()}
       />,

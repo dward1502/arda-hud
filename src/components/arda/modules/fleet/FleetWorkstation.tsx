@@ -1,7 +1,7 @@
 // sigil: REPAIR
 import { useMemo } from 'react'
 
-interface FleetFocusedWorkstationViewProps {
+export interface FleetFocusedWorkstationViewProps {
   fleetViewModel: {
     providers: Array<{ id: string; enabled: boolean; healthy: boolean }>
     metrics: Array<{ id: string }>
@@ -28,7 +28,7 @@ interface FleetFocusedWorkstationViewProps {
   } | null
 }
 
-function buildSafeFleetViewModel(viewModel: FleetFocusedWorkstationViewProps['fleetViewModel']) {
+export function buildSafeFleetViewModel(viewModel: FleetFocusedWorkstationViewProps['fleetViewModel']) {
   if (!viewModel) return viewModel
 
   const providers = viewModel.providers ?? []

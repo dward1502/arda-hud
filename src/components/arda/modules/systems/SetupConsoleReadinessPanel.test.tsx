@@ -21,7 +21,7 @@ describe('SetupConsoleReadinessPanel', () => {
           next_actions: ['review_apply: Run apply-config without approval to refresh projections.'],
         }}
         privateConfigStage={{
-          entries: [{ key: 'ANNUNIMAS_PROFILE' }],
+          entries: [{ key: 'ARDA_PROFILE' }],
           missing_required: [],
         }}
         servicePlan={{

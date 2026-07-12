@@ -50,7 +50,7 @@ export interface WorldSurfaceAssignmentRecord {
 }
 
 export interface WorldSurfaceSettingsDocument {
-  schema_version: 'annunimas.arda_world_surfaces.v1'
+  schema_version: 'arda.arda_world_surfaces.v1'
   authority: 'core/state/arda_world_surfaces.json'
   operator_profile_id: string | null
   updated_at_utc: string
@@ -265,7 +265,7 @@ function defaultAssignmentForSurface(surfaceId: WorldSceneSurfaceId, updatedAtUt
 
 export function createDefaultWorldSurfaceSettings(updatedAtUtc = new Date(0).toISOString()): WorldSurfaceSettingsDocument {
   return {
-    schema_version: 'annunimas.arda_world_surfaces.v1',
+    schema_version: 'arda.arda_world_surfaces.v1',
     authority: ARDA_WORLD_SURFACE_SETTINGS_RELATIVE_PATH,
     operator_profile_id: null,
     updated_at_utc: updatedAtUtc,
@@ -276,7 +276,7 @@ export function createDefaultWorldSurfaceSettings(updatedAtUtc = new Date(0).toI
 export function parseWorldSurfaceSettings(value: unknown): WorldSurfaceSettingsDocument | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
   const record = value as Record<string, unknown>
-  if (record.schema_version !== 'annunimas.arda_world_surfaces.v1') return null
+  if (record.schema_version !== 'arda.arda_world_surfaces.v1') return null
   const rawAssignments = Array.isArray(record.assignments) ? record.assignments : []
   const defaults = createDefaultWorldSurfaceSettings(typeof record.updated_at_utc === 'string' ? record.updated_at_utc : new Date(0).toISOString())
   const bySurface = new Map<WorldSceneSurfaceId, WorldSurfaceAssignmentRecord>()
@@ -303,7 +303,7 @@ export function parseWorldSurfaceSettings(value: unknown): WorldSurfaceSettingsD
   }
 
   return {
-    schema_version: 'annunimas.arda_world_surfaces.v1',
+    schema_version: 'arda.arda_world_surfaces.v1',
     authority: ARDA_WORLD_SURFACE_SETTINGS_RELATIVE_PATH,
     operator_profile_id: typeof record.operator_profile_id === 'string' ? record.operator_profile_id : null,
     updated_at_utc: typeof record.updated_at_utc === 'string' ? record.updated_at_utc : defaults.updated_at_utc,

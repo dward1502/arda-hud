@@ -94,19 +94,19 @@ describe('getOperatorLabel', () => {
 describe('getSafeRefreshCommand', () => {
   test('returns the read-only operator runtime refresh command for operator and Charon projections', () => {
     expect(getSafeRefreshCommand('core/state/operator_runtime_status.json')).toBe(
-      'cargo run -p annunimas-cli -- utility operator-runtime-status'
+      'cargo run -p arda-cli -- utility operator-runtime-status'
     );
     expect(getSafeRefreshCommand('core/state/charon_router.json')).toBe(
-      'cargo run -p annunimas-cli -- utility operator-runtime-status'
+      'cargo run -p arda-cli -- utility operator-runtime-status'
     );
   });
 
   test('returns the read-only ATHENA policy readiness command for ATHENA projections', () => {
     expect(getSafeRefreshCommand('data/athena/policy_readiness.jsonl')).toBe(
-      'cargo run -p annunimas-cli -- athena policy-readiness --limit 25'
+      'cargo run -p arda-cli -- athena policy-readiness --limit 25'
     );
     expect(getSafeRefreshCommand('core/state/athena_runtime.json')).toBe(
-      'cargo run -p annunimas-cli -- athena policy-readiness --limit 25'
+      'cargo run -p arda-cli -- athena policy-readiness --limit 25'
     );
   });
 
@@ -122,7 +122,7 @@ describe('getRefreshAffordanceForSourcePath', () => {
       id: 'operator-runtime-status-refresh',
       safety: 'projection_refresh_only',
       executionMode: 'display_only',
-      command: 'cargo run -p annunimas-cli -- utility operator-runtime-status',
+      command: 'cargo run -p arda-cli -- utility operator-runtime-status',
     });
   });
 

@@ -71,16 +71,16 @@ const laneIcons: Record<OperatingSurfaceLaneId, typeof Activity> = {
 }
 
 const REFRESH_ACTION_IDS: SystemActionId[] = [
-  'chronos.run_provider_checks',
-  'charon.refresh_provider_intelligence',
-  'queue.preview_cleanup',
-  'hades.run_nightly',
-  'hades.preview_organization_plan',
-  'hades.run_link_check',
-  'athena.refresh_digest',
-  'audit.run_system_audit',
-  'audit.run_repeated_audit',
-  'setup.run_readiness_check',
+  'arda.chronos_run_provider_checks',
+  'arda.charon_refresh_provider_intelligence',
+  'arda.queue_preview_cleanup',
+  'arda.hades_run_nightly',
+  'arda.hades_preview_organization_plan',
+  'arda.hades_run_link_check',
+  'arda.athena_refresh_digest',
+  'arda.audit_run_system_audit',
+  'arda.audit_run_repeated_audit',
+  'arda.setup_run_readiness_check',
 ]
 
 const asRecord = (value: unknown): JsonRecord | null => (

@@ -65,7 +65,7 @@ Model assets should attach to zone bindings and inherit each zone position,
 rotation, and size. They should not own routing, workstation selection, or data
 freshness semantics.
 
-Monitor and desk zones may display Annunimas data today, third-party tools
+Monitor and desk zones may display ARDA data today, third-party tools
 tomorrow, or operator-created components later. The slot assignment layer is the
 handoff between the generic spatial HUD and the system-specific adapters.
 

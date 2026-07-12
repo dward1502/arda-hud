@@ -42,7 +42,7 @@ export default function ArdaHeader({
     <header className="arda-header">
       <div className="arda-header__identity">
         <div className="arda-header__eyebrow">Arda HUD / Sovereign Interface</div>
-        <h1 className="arda-header__title">Annunimas Command Realm</h1>
+        <h1 className="arda-header__title">ARDA Command Realm</h1>
         <p className="arda-header__subtitle">
           Boardroom command, world traversal, and focused panels routed from the core-state contract.
         </p>

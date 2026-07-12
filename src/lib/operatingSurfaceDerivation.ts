@@ -1,7 +1,7 @@
 import { type JsonRecord, type ArdaBundle } from './ardaSource'
 import { asRecord, asArray, getString, getNumber, getBoolean, formatMetric } from "./ardaSurfaces"
 import { type ReviewGateItem } from "../components/arda/types"
-import {AnnunimasFleetHealth} from "../scene/workstations/adapters/annunimasAdapter"
+import {ArdaFleetHealth} from "../scene/workstations/adapters/ardaAdapter"
 import {OperatingSurfaceLaneReport} from './ardaTypes'
 import {primarySigilForSource} from "./soterionRender"
 
@@ -156,7 +156,7 @@ export function getKnowledgeMap(bundle: ArdaBundle): {
 export function getOperatingSurfaceReports(
   bundle: ArdaBundle,
   reviewGateItems: ReviewGateItem[],
-  fleetHealth: AnnunimasFleetHealth,
+  fleetHealth: ArdaFleetHealth,
   knowledgeMap: ReturnType<typeof getKnowledgeMap>,
 ): OperatingSurfaceLaneReport[] {
   const hadesNightly = asRecord(bundle.hadesNightlyOperations)

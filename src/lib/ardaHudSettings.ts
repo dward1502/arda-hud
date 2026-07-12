@@ -65,7 +65,7 @@ export interface ArdaHudSettings {
 export const ARDA_HUD_SETTINGS_RELATIVE_PATH = 'config/arda_hud.settings.json'
 
 export const DEFAULT_ARDA_HUD_SETTINGS: ArdaHudSettings = {
-  schema_version: 'annunimas.arda_hud.settings.v1',
+  schema_version: 'arda.arda_hud.settings.v1',
   authority: 'arda_hud_settings',
   workspace_root: '.',
   core_state_root: 'core/state',
@@ -80,7 +80,7 @@ export const DEFAULT_ARDA_HUD_SETTINGS: ArdaHudSettings = {
   config_walkthrough_profiles_path: 'core/state/config_walkthrough_profiles.json',
   governance_runtime_path: 'core/state/governance_runtime.json',
   operations_flow_path: 'core/state/operations_flow.json',
-  soterion_render_contract_path: '/var/home/mythos/Annunimas/core/state/soterion_render_contract.json',
+  soterion_render_contract_path: '/var/home/mythos/Arda/core/state/soterion_render_contract.json',
   paperclip_alignment_path: 'core/state/paperclip_alignment.json',
   escalation_runtime_path: 'core/state/escalation_runtime.json',
   operator_actions_path: 'core/state/operator_actions.json',

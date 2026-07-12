@@ -161,7 +161,7 @@ export default function SetupConsoleReadinessPanel({
             )
           })
         ) : (
-          <span className="systems-empty">Run annunimas-cli onboarding readiness to publish readiness state.</span>
+          <span className="systems-empty">Run arda-cli onboarding readiness to publish readiness state.</span>
         )}
       </div>
     </section>

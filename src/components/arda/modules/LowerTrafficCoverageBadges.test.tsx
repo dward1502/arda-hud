@@ -50,7 +50,7 @@ describe('lower-traffic source coverage badges', () => {
           authority="arda_snapshot_projection"
           loveEquation="1.00"
           activeTasks="3.00"
-          schemaVersion="annunimas.core.state.v1"
+          schemaVersion="arda.core.state.v1"
           sourceCoverage={backedCoverage}
         />
         <BusinessModule

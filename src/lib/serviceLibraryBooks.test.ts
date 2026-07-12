@@ -5,7 +5,7 @@ import { parseServiceLibraryBook } from './serviceLibraryBooks'
 describe('service library books', () => {
   it('parses ATHENA/Mnemosyne service adapter context', () => {
     const parsed = parseServiceLibraryBook({
-      schema_version: 'annunimas.arda.service_library_book.v1',
+      schema_version: 'arda.arda.service_library_book.v1',
       id: 'factory-ai-2026-05-22',
       title: 'Factory AI',
       provider: 'Factory',

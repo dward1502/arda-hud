@@ -31,7 +31,7 @@ export type SovereignAgentId =
   | 'prometheus'
   | 'hades'
 
-export type PresenceSource = 'annunimas' | 'arda' | 'operator' | 'citadel'
+export type PresenceSource = 'arda' | 'arda' | 'operator' | 'citadel'
 
 export type PresenceLedgerSource = 'live_ledger' | 'fallback_default'
 export type PresenceLedgerFreshness = 'fresh' | 'stale' | 'unknown'

@@ -81,7 +81,7 @@ struct WorkstationWindowRequest {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-struct HermesDashboardWindowResult {
+struct HermesRuntimeWindowResult {
     window_label: String,
     url: String,
     port: u16,
@@ -90,7 +90,7 @@ struct HermesDashboardWindowResult {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-struct HermesDashboardStatus {
+struct HermesRuntimeStatus {
     url: String,
     host: String,
     port: u16,
@@ -154,11 +154,11 @@ struct SourcePdfPreviewResult {
 }
 
 #[derive(Default, Clone)]
-struct HermesDashboardState {
+struct HermesRuntimeState {
     child: Arc<Mutex<Option<Child>>>,
 }
 
-impl HermesDashboardState {
+impl HermesRuntimeState {
     fn cleanup_owned_child(&self) {
         let Ok(mut guard) = self.child.lock() else {
             return;
@@ -181,43 +181,43 @@ impl HermesDashboardState {
     }
 }
 
-impl Drop for HermesDashboardState {
+impl Drop for HermesRuntimeState {
     fn drop(&mut self) {
         self.cleanup_owned_child();
     }
 }
 
-const DEFAULT_HERMES_DASHBOARD_HOST: &str = "127.0.0.1";
-const DEFAULT_HERMES_DASHBOARD_PORT: u16 = 9119;
+const DEFAULT_HERMES_RUNTIME_HOST: &str = "127.0.0.1";
+const DEFAULT_HERMES_RUNTIME_PORT: u16 = 9119;
 const DEFAULT_CHARON_HOST: &str = "127.0.0.1";
 const DEFAULT_CHARON_PORT: u16 = 5110;
-const HERMES_DASHBOARD_WINDOW_LABEL: &str = "arda-workstation-hermes_dashboard_workstation";
-const HERMES_DASHBOARD_HOST_ENV: &str = "ARDA_HERMES_DASHBOARD_HOST";
-const HERMES_DASHBOARD_PORT_ENV: &str = "ARDA_HERMES_DASHBOARD_PORT";
+const HERMES_RUNTIME_WINDOW_LABEL: &str = "arda-workstation-hermes_runtime_workstation";
+const HERMES_RUNTIME_HOST_ENV: &str = "ARDA_HERMES_RUNTIME_HOST";
+const HERMES_RUNTIME_PORT_ENV: &str = "ARDA_HERMES_RUNTIME_PORT";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct HermesDashboardConfig {
+struct HermesRuntimeConfig {
     host: String,
     port: u16,
 }
 
-impl Default for HermesDashboardConfig {
+impl Default for HermesRuntimeConfig {
     fn default() -> Self {
         Self {
-            host: DEFAULT_HERMES_DASHBOARD_HOST.to_string(),
-            port: DEFAULT_HERMES_DASHBOARD_PORT,
+            host: DEFAULT_HERMES_RUNTIME_HOST.to_string(),
+            port: DEFAULT_HERMES_RUNTIME_PORT,
         }
     }
 }
 
-impl HermesDashboardConfig {
+impl HermesRuntimeConfig {
     fn from_env() -> Self {
         Self {
-            host: dashboard_env_value(HERMES_DASHBOARD_HOST_ENV)
-                .unwrap_or_else(|| DEFAULT_HERMES_DASHBOARD_HOST.to_string()),
-            port: dashboard_env_value(HERMES_DASHBOARD_PORT_ENV)
+            host: dashboard_env_value(HERMES_RUNTIME_HOST_ENV)
+                .unwrap_or_else(|| DEFAULT_HERMES_RUNTIME_HOST.to_string()),
+            port: dashboard_env_value(HERMES_RUNTIME_PORT_ENV)
                 .and_then(|value| value.parse::<u16>().ok())
-                .unwrap_or(DEFAULT_HERMES_DASHBOARD_PORT),
+                .unwrap_or(DEFAULT_HERMES_RUNTIME_PORT),
         }
     }
 
@@ -228,9 +228,9 @@ impl HermesDashboardConfig {
     fn socket_addr(&self) -> Result<SocketAddr, String> {
         format!("{}:{}", self.host, self.port)
             .to_socket_addrs()
-            .map_err(|error| format!("invalid Hermes dashboard socket address: {}", error))?
+            .map_err(|error| format!("invalid Hermes runtime socket address: {}", error))?
             .next()
-            .ok_or_else(|| "Hermes dashboard socket address did not resolve".to_string())
+            .ok_or_else(|| "Hermes runtime socket address did not resolve".to_string())
     }
 }
 
@@ -293,11 +293,6 @@ fn read_local_http_json(addr: SocketAddr, path: &str) -> Result<serde_json::Valu
     }
     serde_json::from_str(body).map_err(|error| format!("invalid Charon JSON: {error}"))
 }
-
-// Default runtime roots
-const DEFAULT_NUMENOR_PATH: &str = "/var/home/dward/Numenor_Prime";
-const DEFAULT_ANNUNIMAS_PATH: &str = "/var/home/dward/Annunimas";
-const DEFAULT_VALINOR_PATH: &str = "/var/home/dward/Numenor_Prime/Valinor";
 
 fn is_safe_relative_path(relative: &str) -> bool {
     let path = Path::new(relative);
@@ -372,6 +367,15 @@ fn pdf_mime_for_path(path: &Path) -> Option<&'static str> {
     }
 }
 
+fn home_arda_root() -> String {
+    Path::new(
+        &std::env::var("HOME").unwrap_or_else(|_| "/var/home/mythos".to_string()),
+    )
+    .join("ARDA")
+    .to_string_lossy()
+    .into_owned()
+}
+
 fn resolve_existing_env(keys: &[&str]) -> Option<String> {
     keys.iter().find_map(|key| {
         std::env::var(key)
@@ -381,37 +385,58 @@ fn resolve_existing_env(keys: &[&str]) -> Option<String> {
     })
 }
 
-fn resolve_annunimas_root() -> String {
+fn resolve_ardas_root() -> String {
     if let Some(path) = resolve_existing_env(&[
-        "ANNUNIMAS_ROOT",
-        "ANNUNIMAS_NUMENOR_ROOT",
+        "ARDA_ROOT",
+        "ARDA_NUMENOR_ROOT",
         "NUMENOR_ROOT",
         "NUMENOR_PRIME_ROOT",
+        "ANNUNIMAS_ROOT",
+        "ANNUNIMAS_NUMENOR_ROOT",
     ]) {
         return path;
     }
-    if Path::new(DEFAULT_ANNUNIMAS_PATH).exists() {
-        return DEFAULT_ANNUNIMAS_PATH.to_string();
+    home_arda_root()
+}
+
+
+fn write_system_paths_file(root: &str, state_dir: &Path) -> Result<(), String> {
+    let path = state_dir.join("system_paths.json");
+    let payload = serde_json::json!({
+        "arda_root": root,
+        "arda_state_dir": state_dir.to_string_lossy().into_owned(),
+        "resolved_at": chrono::Utc::now().to_rfc3339(),
+    });
+    fs::create_dir_all(state_dir)
+        .map_err(|e| format!("failed to create state dir: {e}"))?;
+    let content = serde_json::to_string_pretty(&payload)
+        .map_err(|e| format!("serialize system paths failed: {e}"))?;
+    fs::write(&path, content)
+        .map_err(|e| format!("write system paths failed: {e}"))?;
+    Ok(())
+}
+fn resolve_ardas_state_dir(root: &str) -> PathBuf {
+    if let Some(path) = std::env::var_os("ARDA_STATE_DIR").and_then(|value| {
+        let trimmed = value.to_string_lossy().trim().to_string();
+        (!trimmed.is_empty() && Path::new(&trimmed).exists()).then_some(trimmed)
+    }) {
+        return PathBuf::from(path);
     }
-    DEFAULT_NUMENOR_PATH.to_string()
+    Path::new(root).join("core/state")
 }
 
 fn resolve_voice_root() -> String {
-    if let Some(path) = resolve_existing_env(&["ANNUNIMAS_VALINOR_ROOT", "ANNUNIMAS_VOICE_ROOT"]) {
+    if let Some(path) = resolve_existing_env(&["ANNUNIMAS_VALINOR_ROOT", "ANNUNIMAS_VOICE_ROOT", "ARDA_VALINOR_ROOT", "ARDA_VOICE_ROOT"]) {
         return path;
     }
 
-    let annunimas_root = resolve_annunimas_root();
-    let annunimas_valinor = Path::new(&annunimas_root).join("Valinor");
-    if annunimas_valinor.exists() {
-        return annunimas_valinor.to_string_lossy().to_string();
+    let arda_root = resolve_ardas_root();
+    let arda_valinor = Path::new(&arda_root).join("Valinor");
+    if arda_valinor.exists() {
+        return arda_valinor.to_string_lossy().to_string();
     }
 
-    if Path::new(DEFAULT_VALINOR_PATH).exists() {
-        return DEFAULT_VALINOR_PATH.to_string();
-    }
-
-    DEFAULT_VALINOR_PATH.to_string()
+    Path::new(&arda_root).join("Valinor").to_string_lossy().to_string()
 }
 
 fn modified_unix(meta: &fs::Metadata) -> Option<i64> {
@@ -515,7 +540,7 @@ fn read_yaml_file(path: String) -> FileReadResult {
 
 #[tauri::command]
 fn get_numenor_path() -> String {
-    resolve_annunimas_root()
+    resolve_ardas_root()
 }
 
 #[tauri::command]
@@ -617,7 +642,7 @@ fn run_chronos_provider_checks(
         return Err(format!("unsupported CHRONOS provider action: {action_id}"));
     }
 
-    let annunimas_root = resolve_annunimas_root();
+    let annunimas_root = resolve_ardas_root();
     let state_path = "core/state/chronos_runtime.json";
     let mut command = Command::new("cargo");
     command
@@ -667,7 +692,7 @@ fn run_queue_cleanup_preview(
         ));
     }
 
-    let annunimas_root = resolve_annunimas_root();
+    let annunimas_root = resolve_ardas_root();
     let state_path = "core/state/queue_summary.json";
     let mut command = Command::new("cargo");
     command
@@ -725,7 +750,7 @@ fn run_hades_recurring_maintenance(
         ));
     }
 
-    let annunimas_root = resolve_annunimas_root();
+    let annunimas_root = resolve_ardas_root();
     let receipt_path = "core/state/hades_nightly_operations.json";
     let output = run_bounded_command(
         {
@@ -889,9 +914,11 @@ fn run_setup_readiness_check(
         return Err(format!("unsupported setup readiness action: {action_id}"));
     }
 
-    let annunimas_root = resolve_annunimas_root();
+    let arda_root = resolve_ardas_root();
+    let state_dir = resolve_ardas_state_dir(&arda_root);
+    let _ = write_system_paths_file(&arda_root, &state_dir);
     let (state_json, receipt_path, result_path, gate_status) = run_setup_console_audit_receipt(
-        &annunimas_root,
+        &arda_root,
         "audit/setup-console-runs/arda-hud-readiness-last",
         "core/state/setup_console_readiness.json",
         "setup readiness audit",
@@ -925,9 +952,11 @@ fn run_setup_repair_preflight(
         ));
     }
 
-    let annunimas_root = resolve_annunimas_root();
+    let arda_root = resolve_ardas_root();
+    let state_dir = resolve_ardas_state_dir(&arda_root);
+    let _ = write_system_paths_file(&arda_root, &state_dir);
     let (state_json, receipt_path, result_path, gate_status) = run_setup_console_audit_receipt(
-        &annunimas_root,
+        &arda_root,
         "audit/setup-console-runs/arda-hud-repair-preflight-last",
         "core/state/setup_repair_preflight.json",
         "setup repair preflight",
@@ -960,9 +989,11 @@ fn run_setup_repair_execution_gate(
         );
     }
 
-    let annunimas_root = resolve_annunimas_root();
+    let arda_root = resolve_ardas_root();
+    let state_dir = resolve_ardas_state_dir(&arda_root);
+    let _ = write_system_paths_file(&arda_root, &state_dir);
     let (state_json, receipt_path, result_path, gate_status) = run_setup_console_audit_receipt(
-        &annunimas_root,
+        &arda_root,
         "audit/setup-console-runs/arda-hud-repair-execution-gate-last",
         "core/state/setup_repair_execution_gate.json",
         "operator-confirmed setup repair execution gate",
@@ -986,7 +1017,9 @@ fn run_repeated_audit_preview(
         return Err(format!("unsupported repeated audit action: {action_id}"));
     }
 
-    let annunimas_root = resolve_annunimas_root();
+    let arda_root = resolve_ardas_root();
+    let state_dir = resolve_ardas_state_dir(&arda_root);
+    let _ = write_system_paths_file(&arda_root, &state_dir);
     let out_dir = "audit/repeated-audit-runs/arda-hud-preview-last";
     let state_path = "core/state/repeated_audit_status.json";
     let mut command = Command::new("python3");
@@ -1149,7 +1182,7 @@ fn run_charon_provider_intelligence_refresh(
         ));
     }
 
-    let annunimas_root = resolve_annunimas_root();
+    let annunimas_root = resolve_ardas_root();
     let state_path = "core/state/provider_intelligence.json";
     let mut command = Command::new("python3");
     command
@@ -1203,7 +1236,7 @@ fn run_athena_knowledge_ingestion(
         ));
     }
 
-    let annunimas_root = resolve_annunimas_root();
+    let annunimas_root = resolve_ardas_root();
     let receipt_path = "core/state/knowledge_triage_registry.jsonl";
     let result_path = "data/athena/human_ingestion_results.jsonl";
     run_annunimas_cli(
@@ -1253,7 +1286,7 @@ fn run_athena_digest_refresh(
         ));
     }
 
-    let annunimas_root = resolve_annunimas_root();
+    let annunimas_root = resolve_ardas_root();
     let receipt_path = "core/state/athena_runtime.json";
     let result_path = "data/athena/digest.jsonl";
     run_annunimas_cli(
@@ -1297,7 +1330,7 @@ fn run_athena_policy_readiness_preview(
         ));
     }
 
-    let annunimas_root = resolve_annunimas_root();
+    let annunimas_root = resolve_ardas_root();
     let receipt_path = "data/athena/policy_readiness.jsonl";
     let output = run_annunimas_cli(
         &annunimas_root,
@@ -1331,7 +1364,7 @@ fn run_athena_policy_readiness_preview(
 
 #[tauri::command]
 fn reveal_source_path(app: AppHandle, source_path: String) -> Result<SourceRevealResult, String> {
-    let annunimas_root = resolve_annunimas_root();
+    let annunimas_root = resolve_ardas_root();
     let resolved = resolve_scoped_source_path(&annunimas_root, &source_path)?;
     app.opener()
         .reveal_item_in_dir(&resolved)
@@ -1348,7 +1381,7 @@ fn reveal_source_path(app: AppHandle, source_path: String) -> Result<SourceRevea
 
 #[tauri::command]
 fn open_source_path(app: AppHandle, source_path: String) -> Result<SourceRevealResult, String> {
-    let annunimas_root = resolve_annunimas_root();
+    let annunimas_root = resolve_ardas_root();
     let resolved = resolve_scoped_source_path(&annunimas_root, &source_path)?;
     let resolved_path = resolved.to_string_lossy().to_string();
     app.opener()
@@ -1365,7 +1398,7 @@ fn open_source_path(app: AppHandle, source_path: String) -> Result<SourceRevealR
 
 #[tauri::command]
 fn read_source_image_preview(source_path: String) -> Result<SourceImagePreviewResult, String> {
-    let annunimas_root = resolve_annunimas_root();
+    let annunimas_root = resolve_ardas_root();
     let resolved = resolve_scoped_source_path(&annunimas_root, &source_path)?;
     let mime_type = image_mime_for_path(&resolved)
         .ok_or_else(|| "Source path is not a supported preview image".to_string())?;
@@ -1395,7 +1428,7 @@ fn read_source_image_preview(source_path: String) -> Result<SourceImagePreviewRe
 
 #[tauri::command]
 fn read_source_video_preview(source_path: String) -> Result<SourceVideoPreviewResult, String> {
-    let annunimas_root = resolve_annunimas_root();
+    let annunimas_root = resolve_ardas_root();
     let resolved = resolve_scoped_source_path(&annunimas_root, &source_path)?;
     let mime_type = video_mime_for_path(&resolved)
         .ok_or_else(|| "Source path is not a supported preview video".to_string())?;
@@ -1425,7 +1458,7 @@ fn read_source_video_preview(source_path: String) -> Result<SourceVideoPreviewRe
 
 #[tauri::command]
 fn read_source_pdf_preview(source_path: String) -> Result<SourcePdfPreviewResult, String> {
-    let annunimas_root = resolve_annunimas_root();
+    let annunimas_root = resolve_ardas_root();
     let resolved = resolve_scoped_source_path(&annunimas_root, &source_path)?;
     let mime_type = pdf_mime_for_path(&resolved)
         .ok_or_else(|| "Source path is not a supported preview PDF".to_string())?;
@@ -2172,31 +2205,31 @@ fn stop_hud_pulse_stream(state: State<'_, HudPulseStreamState>) -> Result<String
     Ok("hud pulse stream stopped".to_string())
 }
 
-fn hermes_dashboard_config() -> HermesDashboardConfig {
-    HermesDashboardConfig::from_env()
+fn hermes_runtime_config() -> HermesRuntimeConfig {
+    HermesRuntimeConfig::from_env()
 }
 
-fn hermes_dashboard_url() -> String {
-    hermes_dashboard_config().url()
+fn hermes_runtime_url() -> String {
+    hermes_runtime_config().url()
 }
 
-fn hermes_dashboard_port_open(config: &HermesDashboardConfig) -> bool {
+fn hermes_runtime_port_open(config: &HermesRuntimeConfig) -> bool {
     let Ok(addr) = config.socket_addr() else {
         return false;
     };
     TcpStream::connect_timeout(&addr, Duration::from_millis(350)).is_ok()
 }
 
-fn hermes_dashboard_probe(config: &HermesDashboardConfig) -> Result<String, String> {
+fn hermes_runtime_probe(config: &HermesRuntimeConfig) -> Result<String, String> {
     let addr = config.socket_addr()?;
     let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(700))
-        .map_err(|error| format!("Hermes dashboard port probe failed: {}", error))?;
+        .map_err(|error| format!("Hermes runtime port probe failed: {}", error))?;
     stream
         .set_read_timeout(Some(Duration::from_millis(1200)))
-        .map_err(|error| format!("failed to set Hermes dashboard read timeout: {}", error))?;
+        .map_err(|error| format!("failed to set Hermes runtime read timeout: {}", error))?;
     stream
         .set_write_timeout(Some(Duration::from_millis(700)))
-        .map_err(|error| format!("failed to set Hermes dashboard write timeout: {}", error))?;
+        .map_err(|error| format!("failed to set Hermes runtime write timeout: {}", error))?;
 
     let request = format!(
         "GET / HTTP/1.1\r\nHost: {}:{}\r\nUser-Agent: arda-hud-hermes-probe\r\nAccept: text/html,*/*\r\nConnection: close\r\n\r\n",
@@ -2204,7 +2237,7 @@ fn hermes_dashboard_probe(config: &HermesDashboardConfig) -> Result<String, Stri
     );
     stream
         .write_all(request.as_bytes())
-        .map_err(|error| format!("Hermes dashboard HTTP probe write failed: {}", error))?;
+        .map_err(|error| format!("Hermes runtime HTTP probe write failed: {}", error))?;
 
     let mut buffer = Vec::with_capacity(8192);
     let mut chunk = [0_u8; 2048];
@@ -2215,7 +2248,7 @@ fn hermes_dashboard_probe(config: &HermesDashboardConfig) -> Result<String, Stri
             Err(error) => {
                 if buffer.is_empty() {
                     return Err(format!(
-                        "Hermes dashboard HTTP probe read failed: {}",
+                        "Hermes runtime HTTP probe read failed: {}",
                         error
                     ));
                 }
@@ -2227,8 +2260,8 @@ fn hermes_dashboard_probe(config: &HermesDashboardConfig) -> Result<String, Stri
     Ok(String::from_utf8_lossy(&buffer).to_string())
 }
 
-fn hermes_dashboard_identity_verified(config: &HermesDashboardConfig) -> bool {
-    let Ok(response) = hermes_dashboard_probe(config) else {
+fn hermes_runtime_identity_verified(config: &HermesRuntimeConfig) -> bool {
+    let Ok(response) = hermes_runtime_probe(config) else {
         return false;
     };
     let lower = response.to_ascii_lowercase();
@@ -2237,7 +2270,7 @@ fn hermes_dashboard_identity_verified(config: &HermesDashboardConfig) -> bool {
             || (lower.contains("hermes") && lower.contains("dashboard")))
 }
 
-fn hermes_dashboard_owned_process_running(state: &HermesDashboardState) -> bool {
+fn hermes_runtime_owned_process_running(state: &HermesRuntimeState) -> bool {
     let Ok(mut guard) = state.child.lock() else {
         return false;
     };
@@ -2257,23 +2290,23 @@ fn hermes_dashboard_owned_process_running(state: &HermesDashboardState) -> bool 
     }
 }
 
-fn read_hermes_dashboard_status_inner(state: &HermesDashboardState) -> HermesDashboardStatus {
-    let config = hermes_dashboard_config();
-    let port_open = hermes_dashboard_port_open(&config);
-    let identity_verified = port_open && hermes_dashboard_identity_verified(&config);
-    let owned_process_running = hermes_dashboard_owned_process_running(state);
+fn read_hermes_runtime_status_inner(state: &HermesRuntimeState) -> HermesRuntimeStatus {
+    let config = hermes_runtime_config();
+    let port_open = hermes_runtime_port_open(&config);
+    let identity_verified = port_open && hermes_runtime_identity_verified(&config);
+    let owned_process_running = hermes_runtime_owned_process_running(state);
     let (state_label, message) = if identity_verified {
         let mode = if owned_process_running {
-            "ARDA-owned Hermes dashboard process is running"
+            "ARDA-owned Hermes runtime process is running"
         } else {
-            "Verified existing Hermes dashboard listener is available"
+            "Verified existing Hermes runtime listener is available"
         };
         ("ready", format!("{mode}: {}", config.url()))
     } else if port_open {
         (
             "blocked",
             format!(
-                "Port {} is listening, but it did not identify as Hermes dashboard",
+                "Port {} is listening, but it did not identify as Hermes runtime",
                 config.port
             ),
         )
@@ -2281,17 +2314,17 @@ fn read_hermes_dashboard_status_inner(state: &HermesDashboardState) -> HermesDas
         (
             "starting",
             format!(
-                "ARDA-owned Hermes dashboard process is running, waiting for {}",
+                "ARDA-owned Hermes runtime process is running, waiting for {}",
                 config.url()
             ),
         )
     } else {
         (
             "offline",
-            format!("Hermes dashboard is not listening at {}", config.url()),
+            format!("Hermes runtime is not listening at {}", config.url()),
         )
     };
-    HermesDashboardStatus {
+    HermesRuntimeStatus {
         url: config.url(),
         host: config.host,
         port: config.port,
@@ -2303,10 +2336,10 @@ fn read_hermes_dashboard_status_inner(state: &HermesDashboardState) -> HermesDas
     }
 }
 
-fn wait_for_hermes_dashboard_ready(config: &HermesDashboardConfig, timeout: Duration) -> bool {
+fn wait_for_hermes_runtime_ready(config: &HermesRuntimeConfig, timeout: Duration) -> bool {
     let started = Instant::now();
     while started.elapsed() < timeout {
-        if hermes_dashboard_identity_verified(config) {
+        if hermes_runtime_identity_verified(config) {
             return true;
         }
         thread::sleep(Duration::from_millis(150));
@@ -2314,14 +2347,14 @@ fn wait_for_hermes_dashboard_ready(config: &HermesDashboardConfig, timeout: Dura
     false
 }
 
-fn ensure_hermes_dashboard_process(state: &HermesDashboardState) -> Result<(bool, bool), String> {
-    let config = hermes_dashboard_config();
-    if hermes_dashboard_port_open(&config) {
-        if hermes_dashboard_identity_verified(&config) {
+fn ensure_hermes_runtime_process(state: &HermesRuntimeState) -> Result<(bool, bool), String> {
+    let config = hermes_runtime_config();
+    if hermes_runtime_port_open(&config) {
+        if hermes_runtime_identity_verified(&config) {
             return Ok((false, true));
         }
         return Err(format!(
-            "Port {} is already listening, but it did not identify as Hermes dashboard; refusing to attach",
+            "Port {} is already listening, but it did not identify as Hermes runtime; refusing to attach",
             config.port
         ));
     }
@@ -2329,7 +2362,7 @@ fn ensure_hermes_dashboard_process(state: &HermesDashboardState) -> Result<(bool
     let mut guard = state
         .child
         .lock()
-        .map_err(|_| "hermes dashboard process mutex poisoned".to_string())?;
+        .map_err(|_| "hermes runtime process mutex poisoned".to_string())?;
 
     if let Some(child) = guard.as_mut() {
         match child.try_wait() {
@@ -2338,18 +2371,18 @@ fn ensure_hermes_dashboard_process(state: &HermesDashboardState) -> Result<(bool
             }
             Ok(None) => {
                 drop(guard);
-                if wait_for_hermes_dashboard_ready(&config, Duration::from_secs(6)) {
+                if wait_for_hermes_runtime_ready(&config, Duration::from_secs(6)) {
                     return Ok((false, false));
                 }
                 return Err(format!(
-                    "Hermes dashboard process is running but port {} did not become ready",
+                    "Hermes runtime process is running but port {} did not become ready",
                     config.port
                 ));
             }
             Err(error) => {
                 *guard = None;
                 return Err(format!(
-                    "Failed to inspect Hermes dashboard process: {}",
+                    "Failed to inspect Hermes runtime process: {}",
                     error
                 ));
             }
@@ -2372,39 +2405,39 @@ fn ensure_hermes_dashboard_process(state: &HermesDashboardState) -> Result<(bool
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|error| format!("Failed to launch `hermes dashboard`: {}", error))?;
+        .map_err(|error| format!("Failed to launch `hermes runtime`: {}", error))?;
 
     *guard = Some(child);
     drop(guard);
 
-    if wait_for_hermes_dashboard_ready(&config, Duration::from_secs(12)) {
+    if wait_for_hermes_runtime_ready(&config, Duration::from_secs(12)) {
         Ok((true, false))
     } else {
         state.cleanup_owned_child();
         Err(format!(
-            "Launched `hermes dashboard`, but {} did not become ready or did not identify as Hermes Agent Dashboard",
+            "Launched `hermes runtime`, but {} did not become ready or did not identify as Hermes Agent Runtime",
             config.url()
         ))
     }
 }
 
 #[tauri::command]
-fn read_hermes_dashboard_status(
-    state: State<'_, HermesDashboardState>,
-) -> Result<HermesDashboardStatus, String> {
-    Ok(read_hermes_dashboard_status_inner(&state))
+fn read_hermes_runtime_status(
+    state: State<'_, HermesRuntimeState>,
+) -> Result<HermesRuntimeStatus, String> {
+    Ok(read_hermes_runtime_status_inner(&state))
 }
 
 #[tauri::command]
-async fn ensure_hermes_dashboard_surface(
-    state: State<'_, HermesDashboardState>,
-) -> Result<HermesDashboardWindowResult, String> {
+async fn ensure_hermes_runtime_surface(
+    state: State<'_, HermesRuntimeState>,
+) -> Result<HermesRuntimeWindowResult, String> {
     let state = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let (launched_process, already_listening) = ensure_hermes_dashboard_process(&state)?;
-        let config = hermes_dashboard_config();
-        Ok(HermesDashboardWindowResult {
-            window_label: HERMES_DASHBOARD_WINDOW_LABEL.to_string(),
+        let (launched_process, already_listening) = ensure_hermes_runtime_process(&state)?;
+        let config = hermes_runtime_config();
+        Ok(HermesRuntimeWindowResult {
+            window_label: HERMES_RUNTIME_WINDOW_LABEL.to_string(),
             url: config.url(),
             port: config.port,
             launched_process,
@@ -2412,22 +2445,22 @@ async fn ensure_hermes_dashboard_surface(
         })
     })
     .await
-    .map_err(|error| format!("Hermes dashboard readiness task failed: {error}"))?
+    .map_err(|error| format!("Hermes runtime readiness task failed: {error}"))?
 }
 
 #[tauri::command]
-fn open_hermes_dashboard_window(
+fn open_hermes_runtime_window(
     app: AppHandle,
-    state: State<'_, HermesDashboardState>,
-) -> Result<HermesDashboardWindowResult, String> {
-    if let Some(window) = app.get_webview_window(HERMES_DASHBOARD_WINDOW_LABEL) {
-        let (_launched_process, already_listening) = ensure_hermes_dashboard_process(&state)?;
-        let config = hermes_dashboard_config();
+    state: State<'_, HermesRuntimeState>,
+) -> Result<HermesRuntimeWindowResult, String> {
+    if let Some(window) = app.get_webview_window(HERMES_RUNTIME_WINDOW_LABEL) {
+        let (_launched_process, already_listening) = ensure_hermes_runtime_process(&state)?;
+        let config = hermes_runtime_config();
         let _ = window.unminimize();
         let _ = window.show();
         window.set_focus().map_err(|e| e.to_string())?;
-        return Ok(HermesDashboardWindowResult {
-            window_label: HERMES_DASHBOARD_WINDOW_LABEL.to_string(),
+        return Ok(HermesRuntimeWindowResult {
+            window_label: HERMES_RUNTIME_WINDOW_LABEL.to_string(),
             url: config.url(),
             port: config.port,
             launched_process: false,
@@ -2435,14 +2468,14 @@ fn open_hermes_dashboard_window(
         });
     }
 
-    let (launched_process, already_listening) = ensure_hermes_dashboard_process(&state)?;
-    let config = hermes_dashboard_config();
+    let (launched_process, already_listening) = ensure_hermes_runtime_process(&state)?;
+    let config = hermes_runtime_config();
     let url = config.url();
     let parsed_url = tauri::Url::parse(&url).map_err(|error| error.to_string())?;
 
     let mut builder = WebviewWindowBuilder::new(
         &app,
-        HERMES_DASHBOARD_WINDOW_LABEL,
+        HERMES_RUNTIME_WINDOW_LABEL,
         WebviewUrl::External(parsed_url),
     )
     .title("Hermes Dashboard — ARDA")
@@ -2463,7 +2496,7 @@ fn open_hermes_dashboard_window(
 
     let window = builder.build().map_err(|e| e.to_string())?;
     let _ = window.emit(
-        "hermes-dashboard-sync",
+        "hermes-runtime-sync",
         serde_json::json!({
             "url": url,
             "port": config.port,
@@ -2472,8 +2505,8 @@ fn open_hermes_dashboard_window(
         }),
     );
 
-    Ok(HermesDashboardWindowResult {
-        window_label: HERMES_DASHBOARD_WINDOW_LABEL.to_string(),
+    Ok(HermesRuntimeWindowResult {
+        window_label: HERMES_RUNTIME_WINDOW_LABEL.to_string(),
         url,
         port: config.port,
         launched_process,
@@ -2484,14 +2517,14 @@ fn open_hermes_dashboard_window(
 #[tauri::command]
 fn open_workstation_window(
     app: AppHandle,
-    state: State<'_, HermesDashboardState>,
+    state: State<'_, HermesRuntimeState>,
     request: WorkstationWindowRequest,
 ) -> Result<String, String> {
     if let Some(window) = app.get_webview_window(&request.window_label) {
-        if request.workstation_id == "hermes_dashboard_workstation"
-            || request.source_zone_id.as_deref() == Some("hermes_dashboard")
+        if request.workstation_id == "hermes_runtime_workstation"
+            || request.source_zone_id.as_deref() == Some("hermes_runtime")
         {
-            let _ = ensure_hermes_dashboard_process(&state)?;
+            let _ = ensure_hermes_runtime_process(&state)?;
         }
         let _ = window.unminimize();
         let _ = window.show();
@@ -2501,11 +2534,11 @@ fn open_workstation_window(
 
     let section = request.source_zone_id.unwrap_or_default();
     let anchor = request.origin_anchor_id.unwrap_or_default();
-    let is_hermes_dashboard_workstation =
-        request.workstation_id == "hermes_dashboard_workstation" || section == "hermes_dashboard";
-    let webview_url = if is_hermes_dashboard_workstation {
-        let _ = ensure_hermes_dashboard_process(&state)?;
-        let url = hermes_dashboard_url();
+    let is_hermes_runtime_workstation =
+        request.workstation_id == "hermes_runtime_workstation" || section == "hermes_runtime";
+    let webview_url = if is_hermes_runtime_workstation {
+        let _ = ensure_hermes_runtime_process(&state)?;
+        let url = hermes_runtime_url();
         let parsed_url = tauri::Url::parse(&url).map_err(|error| error.to_string())?;
         WebviewUrl::External(parsed_url)
     } else {
@@ -2593,7 +2626,7 @@ fn toggle_fullscreen(app: AppHandle, window_label: Option<String>) -> Result<(),
 pub fn run() {
     tauri::Builder::default()
         .manage(HudPulseStreamState::default())
-        .manage(HermesDashboardState::default())
+        .manage(HermesRuntimeState::default())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             read_file,
@@ -2627,9 +2660,9 @@ pub fn run() {
             record_ceo_council_session_action,
             start_hud_pulse_stream,
             stop_hud_pulse_stream,
-            ensure_hermes_dashboard_surface,
-            read_hermes_dashboard_status,
-            open_hermes_dashboard_window,
+            ensure_hermes_runtime_surface,
+            read_hermes_runtime_status,
+            open_hermes_runtime_window,
             open_workstation_window,
             close_window,
             minimize_window,
@@ -2644,7 +2677,7 @@ pub fn run() {
         .run(|app_handle, event| {
             if matches!(event, tauri::RunEvent::ExitRequested { .. }) {
                 app_handle
-                    .state::<HermesDashboardState>()
+                    .state::<HermesRuntimeState>()
                     .cleanup_owned_child();
             }
         });

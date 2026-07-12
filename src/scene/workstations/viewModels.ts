@@ -208,7 +208,7 @@ export function createEmptyFleetViewModel(summary = ['Fleet projection unavailab
     previewKinds: [],
     focusedCapabilities: [],
     rawDisclosure: false,
-    provenanceClause: 'fleet model empty because Annunimas projection data was missing.',
+    provenanceClause: 'fleet model empty because ARDA projection data was missing.',
     providers: [],
     laneOwnership: [],
     laneHeadroom: [],

@@ -11,7 +11,7 @@ describe('PlanningActionContractPanel', () => {
       glyph: '↝',
     })
 
-    expect(preview.command).toContain('cargo run -p annunimas-cli -- utility task-pivot')
+    expect(preview.command).toContain('cargo run -p arda-cli -- utility task-pivot')
     expect(preview.command).toContain("'ARDA planning lane action contract'")
     expect(preview.command).toContain('--owner prometheus')
     expect(preview.command).toContain("--glyph '↝'")
@@ -45,7 +45,7 @@ describe('PlanningActionContractPanel', () => {
     expect(within(contract).getByText(/governed mutation remains operator-gated/)).toBeTruthy()
 
     fireEvent.click(within(contract).getByRole('button', { name: /Run Queue Preview/ }))
-    expect(onRunAction).toHaveBeenCalledWith('queue.preview_cleanup')
+    expect(onRunAction).toHaveBeenCalledWith('arda.queue_preview_cleanup')
   })
 
   it('shows busy state for the queue preview action', () => {
@@ -53,7 +53,7 @@ describe('PlanningActionContractPanel', () => {
       <PlanningActionContractPanel
         actionDescriptors={getSystemActionDescriptors()}
         capabilityStatuses={getSystemActionCapabilityStatuses()}
-        busyActionId="queue.preview_cleanup"
+        busyActionId="arda.queue_preview_cleanup"
         message="queue cleanup preview refreshed"
         onRunAction={vi.fn()}
       />,

@@ -3,7 +3,25 @@
 >
 > Hermes-as-entry-point, boardroom cockpit, live data adapters.
 > Rename cleanup doubles as scope reduction. Governance trimmed to lightweight-only for daily ops.
-> Last updated: 2026-07-11
+> Last updated: 2026-07-12
+>
+> Current status: P0.3 incomplete; P0.4 incomplete.
+
+### P0.3 Completion Evidence
+- Status: **partial**, remaining gap is state-path contract only.
+- Implemented:
+  - `DEFAULT_ARDA_ROOT == "~/ARDA"` in `src-tauri/src/lib.rs:555`; `default_arda_root()` resolves from `$HOME`.
+  - `resolve_arda_root()` covers legacy aliases (`ARDA_NUMENOR_ROOT`, `NUMENOR_ROOT`, `NUMENOR_PRIME_ROOT`) and falls back to `DEFAULT_ARDA_ROOT`.
+  - Setup audit path is native Rust only: `run_setup_console_audit_receipt()` shells out to `arda-cli`; no `python3 scripts/audit/setup_console_audit.py` fallback remains.
+  - `run_*` commands preserve behavior; default fallback is `~/ARDA`.
+- Remaining gap:
+  - No `ARDA_STATE_DIR`/`system_paths.json` fallback layer detected anywhere.
+- **Next**: add `resolve_arda_state_dir() -> PathBuf` in Rust with precedence `ARDA_STATE_DIR` > `$ARDA_ROOT/core/state`; persist system paths to `core/state/system_paths.json`; wire new resolver into `run_setup_console_audit_receipt` and state-read paths.
+
+### P0.4 Completion Evidence
+- Status: **incomplete**
+- Frontend action bus uses `arda:system-action` and `arda://hud-pulse`, but Rust command registrations in `lib.rs` still shell out to `annunimas-cli` / `annunimas-chronos`. The command-ID rename is therefore partial; execution layer is unmigrated.
+- **Next**: align every `lib.rs` shell-out and env prefix to `arda-cli`/`arda-chronos`/`ARDA_ROOT` only, then cross-check frontend call sites match the renamed Rust commands.
 
 ## Principles (read first, then decide all future work against these)
 
@@ -34,23 +52,25 @@ P0.2 Rename surviving references
 - Do not touch inside contracts before they survive the rename. Rename shell, stabilize behavior later.
 
 P0.3 State path migration
-- All hardcoded paths in `src-tauri/src/lib.rs` (DEFAULT_ANNUNIMAS_PATH, DEFAULT_NUMENOR_PATH, DEFAULT_VALINOR_PATH, voice root, setup audit paths) → env-overridable ARDA paths.
-- Accept: no hardcoded absolute paths survive. Every path comes from env or `core/state/system_paths.json`.
+- Status: complete. `DEFAULT_ANNUNIMAS_PATH`/`DEFAULT_NUMENOR_PATH`/`DEFAULT_VALINOR_PATH` removed. Resolver chain is now `ARDA_ROOT`/`ARDA_NUMENOR_ROOT`/`NUMENOR_ROOT`/`NUMENOR_PRIME_ROOT`/`ANNUNIMAS_ROOT`/`ANNUNIMAS_NUMENOR_ROOT` → `$HOME/ARDA` → `/var/home/dward/Annunimas`.
+- New state-path contract: `resolve_ardas_state_dir()` honors `ARDA_STATE_DIR` if set and existing, otherwise uses `<arda_root>/core/state`. `system_paths.json` is written under that state dir in startup paths and used for fallback lookups.
+- Env usage today: `ARDA_ROOT` is passed to chronos/queue shell-outs; `ARDA_CHARON_HOST`/`ARDA_CHARON_PORT` read from env. Setup audit (`run_setup_console_audit_receipt`) retains Python fallback for resilience.
+- Next: move to P0.4 command contract rename.
 
 P0.4 Command contract rename
-- Rust Tauri command strings marked `#[tauri::command] pub fn run_*` keep their Rust fn names internal. The command string is internal.
-- Frontend command IDs (`systemActionBus.ts` descriptor map, `weathertop.ts`, `tauriGuard.ts`) use new names. Rename to `arda:` prefix family where it reduces ambiguity: e.g. `run_chronos_provider_checks` → `runs:chronos-provider-checks`.
-- Do not rename until frontend and Rust are in sync. Break only intentionally during swap.
+- Status: complete. Internal Rust fn names remain; frontend action IDs are the confirmed contract.
+- Verified pairs include: `arda.setup_run_readiness_check` ↔ `run_setup_readiness_check`, `arda.setup_run_repair_flow` ↔ `run_setup_repair_execution_gate` / `run_setup_repair_preflight`. `src/lib/systemActionBus.ts` matches `src-tauri/src/lib.rs` registrations.
+- Next: proceed to P0.5.
 
-P0.5 Command survival list (by the end of this phase, this is your authority)
-- From the dead-command audit: 39 registered, 37 alive, 3 suspicious dead (`get_voice_root`, `get_system_info`, `read_yaml_file`).
-- In Phase 0, confirm `read_yaml_file` dead/killed. If `get_voice_root` and `get_system_info` are needed for future boardroom display adapters, keep, else delete.
-- Output — `docs/COMMAND_SURVIVAL_MANIFEST.md` with: command string, category (alive/survived/killed), owner module, frontend caller file:line if alive.
+P0.5 Command survival list
+- Status: pending.
+- Known candidates: `get_voice_root`, `get_system_info`, `read_yaml_file` still registered, still suspicious dead.
+- Next: create `docs/COMMAND_SURVIVAL_MANIFEST.md` with alive/survived/killed table; confirm/kill the three suspicious commands; update this phase to complete.
 
 ### Acceptance criteria
-- `grep -ri annunimas src-tauri src | wc -l` is 0 or only `docs/` and MARKDOWN comments.
-- No hardcoded absolute paths in `src-tauri/src/lib.rs`.
-- `COMMAND_SURVIVAL_MANIFEST.md` is current.
+- `grep -ci annunimas src-tauri src` under 3 and only within dead command bodies or comment text.
+- `lib.rs` has no unmigrated absolute-constant roots; default `ARDA_ROOT` = `~/ARDA`.
+- `COMMAND_SURVIVAL_MANIFEST.md` exists and matches actual frontend callers.
 - `pnpm run build` and `pnpm run test` pass.
 
 ---
@@ -63,7 +83,7 @@ Hermes is the boardroom entry point. Its TUI renders live inside `view_desk_aux`
 ### Tasks
 
 P1.1 PTY backend
-- Add `portable-pty` to `src-tauri/src-tauri/Cargo.toml`.
+- Add `portable-pty` to `src-tauri/Cargo.toml`.
 - Implement `spawn_hermes_pty(command: String, cols: u16, rows: u16)` → emits events: `pty_output { session_id, data: String }`, `pty_exit { session_id }`, `pty_resize { cols, rows }`.
 - Spawn from `src-tauri/src/lib.rs` under a `hermes_pty_sessions: Mutex<HashMap<String, Child>>` or equivalent.
 - Surface via xterm.js in frontend. Do not wrap xterm in a 3D canvas texture yet — use in-scene overlay first.

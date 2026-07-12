@@ -4,9 +4,9 @@
   "glb_path": "apps/arda-hud/src/assets/scene/world/upper_monitor_1/iterations/iter03/iter03.glb",
   "reference_image_path": "apps/arda-hud/src/assets/scene/world/upper_monitor_1/iterations/iter03/iter03_reference.png",
   "angle_renders": [
-    "/var/home/mythos/Annunimas/apps/arda-hud/src/assets/scene/world/upper_monitor_1/iterations/iter03/iter03_front.png",
-    "/var/home/mythos/Annunimas/apps/arda-hud/src/assets/scene/world/upper_monitor_1/iterations/iter03/iter03_three_quarter.png",
-    "/var/home/mythos/Annunimas/apps/arda-hud/src/assets/scene/world/upper_monitor_1/iterations/iter03/iter03_side.png"
+    "/var/home/mythos/Arda/apps/arda-hud/src/assets/scene/world/upper_monitor_1/iterations/iter03/iter03_front.png",
+    "/var/home/mythos/Arda/apps/arda-hud/src/assets/scene/world/upper_monitor_1/iterations/iter03/iter03_three_quarter.png",
+    "/var/home/mythos/Arda/apps/arda-hud/src/assets/scene/world/upper_monitor_1/iterations/iter03/iter03_side.png"
   ],
   "comparison": {
     "match_score": 0.0,

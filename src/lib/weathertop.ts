@@ -86,15 +86,6 @@ export interface HumanAugmentationApprovalRequest {
 
 export interface CeoCouncilSessionRequest {
   ardaRoot: string
-  approvers: string[]
-  evidence: string[]
-  expiresAtUtc?: string | null
-  note?: string | null
-  status?: string | null
-}
-
-export interface CeoCouncilSessionRequest {
-  ardaRoot: string
   objective: string
   ceoIdentity?: string | null
   ctoIdentity?: string | null
@@ -144,9 +135,9 @@ export async function getArdaRoot(): Promise<string> {
     '/var/home/mythos/Arda/core/state',
     '/home/user/Arda/core/state',
     '/opt/Arda/core/state',
-    '/var/home/mythos/Annunimas/core/state',
-    '/home/user/Annunimas/core/state',
-    '/opt/annunimas/core/state',
+    '/var/home/mythos/Arda/core/state',
+    '/home/user/Arda/core/state',
+    '/opt/arda/core/state',
   ]
   return fallbackRoots[0]
 }

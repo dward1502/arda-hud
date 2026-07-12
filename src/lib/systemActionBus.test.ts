@@ -55,7 +55,7 @@ describe('system action capability statuses', () => {
       expect(status.relatedEvidence.length).toBeGreaterThan(0)
     }
 
-    const governed = statuses.find((status) => status.id === 'athena.promote_policy_ready')
+    const governed = statuses.find((status) => status.id === 'arda.athena_promote_policy_ready')
     expect(governed).toMatchObject({
       currentStatus: 'blocked',
       manualRunAvailable: true,
@@ -64,12 +64,12 @@ describe('system action capability statuses', () => {
     })
 
     expect(statuses.map((status) => status.id)).toEqual(expect.arrayContaining([
-      'chronos.run_provider_checks',
-      'charon.refresh_provider_intelligence',
-      'queue.preview_cleanup',
-      'athena.ingest_knowledge',
-      'setup.run_repair_flow',
-      'audit.run_repeated_audit',
+      'arda.chronos_run_provider_checks',
+      'arda.charon_refresh_provider_intelligence',
+      'arda.queue_preview_cleanup',
+      'arda.athena_ingest_knowledge',
+      'arda.setup_run_repair_flow',
+      'arda.audit_run_repeated_audit',
     ]))
   })
 
@@ -105,17 +105,17 @@ describe('system action capability statuses', () => {
       },
     })
 
-    expect(statuses.find((status) => status.id === 'chronos.run_provider_checks')).toMatchObject({
+    expect(statuses.find((status) => status.id === 'arda.chronos_run_provider_checks')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-27T12:00:00Z',
     })
-    expect(statuses.find((status) => status.id === 'audit.run_system_audit')).toMatchObject({
+    expect(statuses.find((status) => status.id === 'arda.audit_run_system_audit')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-27T12:06:00Z',
       receiptPath: 'audit/system-audit-runs/latest/summary.json',
       failureReason: 'none observed',
     })
-    expect(statuses.find((status) => status.id === 'athena.ingest_knowledge')).toMatchObject({
+    expect(statuses.find((status) => status.id === 'arda.athena_ingest_knowledge')).toMatchObject({
       currentStatus: 'blocked',
       lastRun: '2026-05-27T12:08:00Z',
     })
@@ -129,13 +129,13 @@ describe('local CLI operator actions', () => {
       success: true,
       content: 'approval recorded',
       error: null,
-      path: '/var/home/mythos/Annunimas/core/state/human_augmentation_runtime.json',
+      path: '/var/home/mythos/Arda/core/state/human_augmentation_runtime.json',
     })
 
     const result = await executeSystemAction('approve_human_augmentation', {
       ...actionContext,
       payload: {
-        numenor_path: '/var/home/mythos/Annunimas',
+        arda_root: '/var/home/mythos/Arda',
         decision_class: 'arandur_mission_approval',
         command_signature: 'phase6g-approval-demo',
         approvers: 'aurelius,bacon',
@@ -151,7 +151,7 @@ describe('local CLI operator actions', () => {
       message: 'Human augmentation approval recorded',
     })
     expect(mockedSafeTauriInvoke).toHaveBeenCalledWith('approve_human_augmentation_action', {
-      numenorPath: '/var/home/mythos/Annunimas',
+      numenorPath: '/var/home/mythos/Arda',
       decisionClass: 'arandur_mission_approval',
       commandSignature: 'phase6g-approval-demo',
       approvers: ['aurelius', 'bacon'],
@@ -168,13 +168,13 @@ describe('local CLI operator actions', () => {
       success: true,
       content: 'session recorded',
       error: null,
-      path: '/var/home/mythos/Annunimas/data/council/sessions/session.json',
+      path: '/var/home/mythos/Arda/data/council/sessions/session.json',
     })
 
     const result = await executeSystemAction('record_ceo_council_session', {
       ...actionContext,
       payload: {
-        numenor_path: '/var/home/mythos/Annunimas',
+        arda_root: '/var/home/mythos/Arda',
         objective: 'Approve bounded ARDA mission packet',
         loop_class: 'review_gate',
         decision_class: 'arandur_mission_approval',
@@ -197,7 +197,7 @@ describe('local CLI operator actions', () => {
       message: 'CEO council session recorded',
     })
     expect(mockedSafeTauriInvoke).toHaveBeenCalledWith('record_ceo_council_session_action', expect.objectContaining({
-      numenorPath: '/var/home/mythos/Annunimas',
+      numenorPath: '/var/home/mythos/Arda',
       objective: 'Approve bounded ARDA mission packet',
       loopClass: 'review_gate',
       decisionClass: 'arandur_mission_approval',
@@ -227,7 +227,7 @@ describe('local CLI operator actions', () => {
       generatedAt: '2026-05-28T05:30:00.000Z',
     })
 
-    const result = await executeSystemAction('chronos.run_provider_checks', actionContext)
+    const result = await executeSystemAction('arda.chronos_run_provider_checks', actionContext)
 
     expect(result).toMatchObject({
       ok: true,
@@ -240,11 +240,11 @@ describe('local CLI operator actions', () => {
     })
     expect(mockedSafeTauriInvoke).toHaveBeenCalledTimes(1)
     expect(mockedSafeTauriInvoke).toHaveBeenCalledWith('run_chronos_provider_checks', {
-      actionId: 'chronos.run_provider_checks',
+      actionId: 'arda.chronos_run_provider_checks',
       source: 'lounge',
     })
 
-    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'chronos.run_provider_checks')).toMatchObject({
+    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'arda.chronos_run_provider_checks')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-28T05:30:00.000Z',
       receiptPath: 'core/state/chronos_runtime.json',
@@ -263,7 +263,7 @@ describe('local CLI operator actions', () => {
       generatedAt: '2026-05-28T06:20:00.000Z',
     })
 
-    const result = await executeSystemAction('charon.refresh_provider_intelligence', actionContext)
+    const result = await executeSystemAction('arda.charon_refresh_provider_intelligence', actionContext)
 
     expect(result).toMatchObject({
       ok: true,
@@ -276,11 +276,11 @@ describe('local CLI operator actions', () => {
     })
     expect(mockedSafeTauriInvoke).toHaveBeenCalledTimes(1)
     expect(mockedSafeTauriInvoke).toHaveBeenCalledWith('run_charon_provider_intelligence_refresh', {
-      actionId: 'charon.refresh_provider_intelligence',
+      actionId: 'arda.charon_refresh_provider_intelligence',
       source: 'lounge',
     })
 
-    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'charon.refresh_provider_intelligence')).toMatchObject({
+    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'arda.charon_refresh_provider_intelligence')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-28T06:20:00.000Z',
       receiptPath: 'core/state/provider_intelligence.json',
@@ -299,7 +299,7 @@ describe('local CLI operator actions', () => {
       generatedAt: '2026-05-27T12:14:00.000Z',
     })
 
-    const result = await executeSystemAction('setup.run_readiness_check', actionContext)
+    const result = await executeSystemAction('arda.setup_run_readiness_check', actionContext)
 
     expect(result).toMatchObject({
       ok: true,
@@ -312,11 +312,11 @@ describe('local CLI operator actions', () => {
     })
     expect(mockedSafeTauriInvoke).toHaveBeenCalledTimes(1)
     expect(mockedSafeTauriInvoke).toHaveBeenCalledWith('run_setup_readiness_check', {
-      actionId: 'setup.run_readiness_check',
+      actionId: 'arda.setup_run_readiness_check',
       source: 'lounge',
     })
 
-    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'setup.run_readiness_check')).toMatchObject({
+    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'arda.setup_run_readiness_check')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-27T12:14:00.000Z',
       receiptPath: 'core/state/setup_console_readiness.json',
@@ -335,7 +335,7 @@ describe('local CLI operator actions', () => {
       generatedAt: '2026-05-28T05:38:06.000Z',
     })
 
-    const result = await executeSystemAction('queue.preview_cleanup', actionContext)
+    const result = await executeSystemAction('arda.queue_preview_cleanup', actionContext)
 
     expect(result).toMatchObject({
       ok: true,
@@ -348,11 +348,11 @@ describe('local CLI operator actions', () => {
     })
     expect(mockedSafeTauriInvoke).toHaveBeenCalledTimes(1)
     expect(mockedSafeTauriInvoke).toHaveBeenCalledWith('run_queue_cleanup_preview', {
-      actionId: 'queue.preview_cleanup',
+      actionId: 'arda.queue_preview_cleanup',
       source: 'lounge',
     })
 
-    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'queue.preview_cleanup')).toMatchObject({
+    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'arda.queue_preview_cleanup')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-28T05:38:06.000Z',
       receiptPath: 'core/state/queue_summary.json',
@@ -371,7 +371,7 @@ describe('local CLI operator actions', () => {
       generatedAt: '2026-05-28T06:05:00.000Z',
     })
 
-    const result = await executeSystemAction('athena.ingest_knowledge', actionContext)
+    const result = await executeSystemAction('arda.athena_ingest_knowledge', actionContext)
 
     expect(result).toMatchObject({
       ok: true,
@@ -384,11 +384,11 @@ describe('local CLI operator actions', () => {
     })
     expect(mockedSafeTauriInvoke).toHaveBeenCalledTimes(1)
     expect(mockedSafeTauriInvoke).toHaveBeenCalledWith('run_athena_knowledge_ingestion', {
-      actionId: 'athena.ingest_knowledge',
+      actionId: 'arda.athena_ingest_knowledge',
       source: 'lounge',
     })
 
-    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'athena.ingest_knowledge')).toMatchObject({
+    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'arda.athena_ingest_knowledge')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-28T06:05:00.000Z',
       receiptPath: 'core/state/knowledge_triage_registry.jsonl',
@@ -407,7 +407,7 @@ describe('local CLI operator actions', () => {
       generatedAt: '2026-05-28T06:06:00.000Z',
     })
 
-    const result = await executeSystemAction('athena.refresh_digest', actionContext)
+    const result = await executeSystemAction('arda.athena_refresh_digest', actionContext)
 
     expect(result).toMatchObject({
       ok: true,
@@ -420,11 +420,11 @@ describe('local CLI operator actions', () => {
     })
     expect(mockedSafeTauriInvoke).toHaveBeenCalledTimes(1)
     expect(mockedSafeTauriInvoke).toHaveBeenCalledWith('run_athena_digest_refresh', {
-      actionId: 'athena.refresh_digest',
+      actionId: 'arda.athena_refresh_digest',
       source: 'lounge',
     })
 
-    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'athena.refresh_digest')).toMatchObject({
+    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'arda.athena_refresh_digest')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-28T06:06:00.000Z',
       receiptPath: 'core/state/athena_runtime.json',
@@ -443,7 +443,7 @@ describe('local CLI operator actions', () => {
       generatedAt: '2026-05-28T06:08:00.000Z',
     })
 
-    const result = await executeSystemAction('athena.promote_policy_ready', actionContext)
+    const result = await executeSystemAction('arda.athena_promote_policy_ready', actionContext)
 
     expect(result).toMatchObject({
       ok: true,
@@ -456,11 +456,11 @@ describe('local CLI operator actions', () => {
     })
     expect(mockedSafeTauriInvoke).toHaveBeenCalledTimes(1)
     expect(mockedSafeTauriInvoke).toHaveBeenCalledWith('run_athena_policy_readiness_preview', {
-      actionId: 'athena.promote_policy_ready',
+      actionId: 'arda.athena_promote_policy_ready',
       source: 'lounge',
     })
 
-    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'athena.promote_policy_ready')).toMatchObject({
+    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'arda.athena_promote_policy_ready')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-28T06:08:00.000Z',
       receiptPath: 'data/athena/policy_readiness.jsonl',
@@ -479,7 +479,7 @@ describe('local CLI operator actions', () => {
       generatedAt: '2026-05-28T06:07:00.000Z',
     })
 
-    const result = await executeSystemAction('hades.run_nightly', actionContext)
+    const result = await executeSystemAction('arda.hades_run_nightly', actionContext)
 
     expect(result).toMatchObject({
       ok: true,
@@ -492,11 +492,11 @@ describe('local CLI operator actions', () => {
     })
     expect(mockedSafeTauriInvoke).toHaveBeenCalledTimes(1)
     expect(mockedSafeTauriInvoke).toHaveBeenCalledWith('run_hades_recurring_maintenance', {
-      actionId: 'hades.run_nightly',
+      actionId: 'arda.hades_run_nightly',
       source: 'lounge',
     })
 
-    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'hades.run_nightly')).toMatchObject({
+    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'arda.hades_run_nightly')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-28T06:07:00.000Z',
       receiptPath: 'core/state/hades_nightly_operations.json',
@@ -515,7 +515,7 @@ describe('local CLI operator actions', () => {
       generatedAt: '2026-05-28T06:30:00.000Z',
     })
 
-    const result = await executeSystemAction('audit.run_repeated_audit', actionContext)
+    const result = await executeSystemAction('arda.audit_run_repeated_audit', actionContext)
 
     expect(result).toMatchObject({
       ok: true,
@@ -528,11 +528,11 @@ describe('local CLI operator actions', () => {
     })
     expect(mockedSafeTauriInvoke).toHaveBeenCalledTimes(1)
     expect(mockedSafeTauriInvoke).toHaveBeenCalledWith('run_repeated_audit_preview', {
-      actionId: 'audit.run_repeated_audit',
+      actionId: 'arda.audit_run_repeated_audit',
       source: 'lounge',
     })
 
-    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'audit.run_repeated_audit')).toMatchObject({
+    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'arda.audit_run_repeated_audit')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-28T06:30:00.000Z',
       receiptPath: 'core/state/repeated_audit_status.json',
@@ -554,7 +554,7 @@ describe('local CLI operator actions', () => {
       },
     })
 
-    expect(statuses.find((status) => status.id === 'audit.run_repeated_audit')).toMatchObject({
+    expect(statuses.find((status) => status.id === 'arda.audit_run_repeated_audit')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-28T06:31:00Z',
       receiptPath: 'audit/repeated-audit-runs/arda-hud-preview-last/summary.json',
@@ -573,7 +573,7 @@ describe('local CLI operator actions', () => {
       generatedAt: '2026-05-28T07:10:00.000Z',
     })
 
-    const result = await executeSystemAction('setup.run_repair_flow', actionContext)
+    const result = await executeSystemAction('arda.setup_run_repair_flow', actionContext)
 
     expect(result).toMatchObject({
       ok: true,
@@ -586,10 +586,10 @@ describe('local CLI operator actions', () => {
     })
     expect(mockedSafeTauriInvoke).toHaveBeenCalledTimes(1)
     expect(mockedSafeTauriInvoke).toHaveBeenCalledWith('run_setup_repair_preflight', {
-      actionId: 'setup.run_repair_flow',
+      actionId: 'arda.setup_run_repair_flow',
       source: 'lounge',
     })
-    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'setup.run_repair_flow')).toMatchObject({
+    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'arda.setup_run_repair_flow')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-28T07:10:00.000Z',
       governanceGate: 'operator_approval_required_for_repair',
@@ -609,7 +609,7 @@ describe('local CLI operator actions', () => {
       generatedAt: '2026-05-28T07:20:00.000Z',
     })
 
-    const result = await executeSystemAction('setup.run_repair_flow', {
+    const result = await executeSystemAction('arda.setup_run_repair_flow', {
       ...actionContext,
       payload: {
         repairExecutionConfirmation: 'RUN_SETUP_REPAIR_FLOW',
@@ -627,11 +627,11 @@ describe('local CLI operator actions', () => {
     })
     expect(mockedSafeTauriInvoke).toHaveBeenCalledTimes(1)
     expect(mockedSafeTauriInvoke).toHaveBeenCalledWith('run_setup_repair_execution_gate', {
-      actionId: 'setup.run_repair_flow',
+      actionId: 'arda.setup_run_repair_flow',
       source: 'lounge',
       confirmationPhrase: 'RUN_SETUP_REPAIR_FLOW',
     })
-    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'setup.run_repair_flow')).toMatchObject({
+    expect(getSystemActionCapabilityStatuses().find((status) => status.id === 'arda.setup_run_repair_flow')).toMatchObject({
       currentStatus: 'succeeded',
       lastRun: '2026-05-28T07:20:00.000Z',
       governanceGate: 'operator_approval_required_for_repair',
@@ -643,22 +643,22 @@ describe('local CLI operator actions', () => {
 
   it('preserves command, path, and ENOENT details from local CLI failures', async () => {
     setSystemActionAdapterPreset('local_cli')
-    const error = new Error('spawn annunimas ENOENT') as Error & { code: string; path: string; command: string }
+    const error = new Error('spawn arda-cli ENOENT') as Error & { code: string; path: string; command: string }
     error.code = 'ENOENT'
-    error.path = '/var/home/mythos/Annunimas/scripts/missing.py'
+    error.path = '/var/home/mythos/Arda/scripts/missing.py'
     error.command = 'run_chronos_provider_checks'
     mockedSafeTauriInvoke.mockRejectedValueOnce(error)
 
-    const result = await executeSystemAction('chronos.run_provider_checks', actionContext)
+    const result = await executeSystemAction('arda.chronos_run_provider_checks', actionContext)
 
     expect(result).toMatchObject({
       ok: false,
       provider: 'none',
     })
     expect(result.message).toContain('CHRONOS provider checks failed')
-    expect(result.message).toContain('Error: spawn annunimas ENOENT')
+    expect(result.message).toContain('Error: spawn arda-cli ENOENT')
     expect(result.message).toContain('code=ENOENT')
-    expect(result.message).toContain('path=/var/home/mythos/Annunimas/scripts/missing.py')
+    expect(result.message).toContain('path=/var/home/mythos/Arda/scripts/missing.py')
     expect(result.message).toContain('command=run_chronos_provider_checks')
   })
 
@@ -675,7 +675,7 @@ describe('local CLI operator actions', () => {
     const result = await executeSystemAction('approve_human_augmentation', {
       ...actionContext,
       payload: {
-        numenor_path: '/var/home/mythos/Annunimas',
+        arda_root: '/var/home/mythos/Arda',
         decision_class: 'audit_batch_c',
       },
     })

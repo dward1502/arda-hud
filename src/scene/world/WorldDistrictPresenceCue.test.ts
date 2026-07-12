@@ -11,7 +11,7 @@ const BASE_STATE: AgentPresenceState = {
   supportAgents: ['hermes'],
   focus: ['athena', 'hermes'],
   urgency: 'normal',
-  source: 'annunimas',
+  source: 'arda',
   timestamp: '2026-05-21T00:00:00.000Z',
 }
 

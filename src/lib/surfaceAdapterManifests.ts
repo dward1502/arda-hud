@@ -1,7 +1,7 @@
 // sigil: REPAIR
 import type { ArdaWorkstationManifest } from './ardaSource'
 
-export type SurfaceAdapterKind = 'annunimas' | 'third_party_service' | 'local_service' | 'media_adapter' | 'session_adapter' | 'custom' | 'research_book'
+export type SurfaceAdapterKind = 'arda' | 'third_party_service' | 'local_service' | 'media_adapter' | 'session_adapter' | 'custom' | 'research_book'
 export type SurfaceAdapterTrust = 'operator_curated' | 'athena_researched' | 'unverified'
 export type SurfaceAdapterFocusMode = 'native_window' | 'external_browser' | 'inline_embed' | 'preview_only'
 

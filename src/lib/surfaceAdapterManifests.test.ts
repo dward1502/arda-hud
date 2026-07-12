@@ -8,7 +8,7 @@ import {
 } from './surfaceAdapterManifests'
 
 describe('surface adapter manifests', () => {
-  it('defines third-party service surfaces without Annunimas-specific source zones', () => {
+  it('defines third-party service surfaces without ARDA-specific source zones', () => {
     expect(SURFACE_ADAPTER_MANIFESTS.map((manifest) => manifest.sourceZoneId)).toEqual([
       'service_factory_ai',
       'service_warp_dev',

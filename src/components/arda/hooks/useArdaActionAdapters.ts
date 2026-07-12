@@ -56,7 +56,7 @@ export function useArdaActionAdapters(bundle: ArdaBundle | null) {
             return value
           })
           const result = await recordCeoCouncilSession({
-            numenorPath: rootPath,
+            ardaRoot: rootPath,
             objective: getString(payload.objective, ''),
             loopClass: getString(payload.loop_class, 'lightweight'),
             decisionClass: getString(payload.decision_class, 'routine_maintenance'),
@@ -83,7 +83,7 @@ export function useArdaActionAdapters(bundle: ArdaBundle | null) {
         }
 
         const result = await approveHumanAugmentation({
-          numenorPath: rootPath,
+          ardaRoot: rootPath,
           decisionClass: getString(payload.decision_class, ''),
           commandSignature: typeof payload.command_signature === 'string' ? payload.command_signature : null,
           approvers: commaList(payload.approvers),

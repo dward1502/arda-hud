@@ -29,7 +29,7 @@ describe('world surface settings', () => {
   it('creates a complete world surface document for districts and terminals', () => {
     const document = createDefaultWorldSurfaceSettings('2026-06-01T00:00:00.000Z')
 
-    expect(document.schema_version).toBe('annunimas.arda_world_surfaces.v1')
+    expect(document.schema_version).toBe('arda.arda_world_surfaces.v1')
     expect(document.authority).toBe(ARDA_WORLD_SURFACE_SETTINGS_RELATIVE_PATH)
     expect(document.assignments.map((assignment) => assignment.surface_id)).toEqual([...WORLD_SCENE_SURFACE_IDS])
     expect(document.assignments.find((assignment) => assignment.surface_id === 'district_operations')).toMatchObject({
@@ -57,7 +57,7 @@ describe('world surface settings', () => {
 
   it('normalizes partial workspace documents and rejects unknown surfaces', () => {
     const parsed = parseWorldSurfaceSettings({
-      schema_version: 'annunimas.arda_world_surfaces.v1',
+      schema_version: 'arda.arda_world_surfaces.v1',
       updated_at_utc: '2026-06-01T01:00:00.000Z',
       assignments: [
         {
@@ -132,9 +132,9 @@ describe('world surface settings', () => {
       error: null,
     })
 
-    const result = await loadWorldSurfaceSettings('/annunimas')
+    const result = await loadWorldSurfaceSettings('/arda')
 
-    expect(mockedReadFile).toHaveBeenCalledWith(`/annunimas/${ARDA_WORLD_SURFACE_SETTINGS_RELATIVE_PATH}`)
+    expect(mockedReadFile).toHaveBeenCalledWith(`/arda/${ARDA_WORLD_SURFACE_SETTINGS_RELATIVE_PATH}`)
     expect(result.mode).toBe('workspace')
     expect(result.assignments.district_operations).toBe('planning_and_queue')
   })
@@ -152,10 +152,10 @@ describe('world surface settings', () => {
       },
     }, '2026-06-01T03:00:00.000Z')
 
-    await saveWorldSurfaceSettingsDocument('/annunimas', updated)
+    await saveWorldSurfaceSettingsDocument('/arda', updated)
 
     const [rootPath, relativePath, content] = mockedWriteScopedFile.mock.calls[0]
-    expect(rootPath).toBe('/annunimas')
+    expect(rootPath).toBe('/arda')
     expect(relativePath).toBe(ARDA_WORLD_SURFACE_SETTINGS_RELATIVE_PATH)
     expect(JSON.parse(content).assignments.find((assignment: { surface_id: string }) => assignment.surface_id === 'terminal_tools').surface_layout).toMatchObject({
       adapter_type: 'remote_desktop',

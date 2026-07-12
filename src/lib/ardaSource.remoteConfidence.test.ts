@@ -9,8 +9,8 @@ vi.mock('./ardaHudSettings', async (importOriginal) => {
   return {
     ...actual,
     loadArdaHudSettings: vi.fn(async () => ({
-      rootPath: '/annunimas',
-      settingsPath: '/annunimas/config/arda_hud.settings.json',
+      rootPath: '/arda',
+      settingsPath: '/arda/config/arda_hud.settings.json',
       settings: actual.DEFAULT_ARDA_HUD_SETTINGS,
     })),
   }
@@ -36,7 +36,7 @@ function fileResult(path: string, content: string | null) {
 describe('ARDA remote confidence runtime projection', () => {
   it('loads core/state/remote_confidence_snapshot.json into the durable bundle without external writes', async () => {
     const remoteConfidenceSnapshot = {
-      schema_version: 'annunimas.remote_confidence_snapshot.v1',
+      schema_version: 'arda.remote_confidence_snapshot.v1',
       generated_at_utc: '2026-05-30T00:00:00.000Z',
       mode: 'local_runtime_published',
       status: 'attention_required',
@@ -52,18 +52,18 @@ describe('ARDA remote confidence runtime projection', () => {
       },
     }
 
-    mockedFetchInventoryTree.mockResolvedValue(fileResult('/annunimas/tree', JSON.stringify({
+    mockedFetchInventoryTree.mockResolvedValue(fileResult('/arda/tree', JSON.stringify({
       name: 'empty',
       relative_path: 'empty',
-      path: '/annunimas/empty',
+      path: '/arda/empty',
       is_dir: true,
       children: [],
     })))
     mockedReadFile.mockImplementation(async (path: string) => {
-      if (path === '/annunimas/core/state/remote_confidence_snapshot.json') {
+      if (path === '/arda/core/state/remote_confidence_snapshot.json') {
         return fileResult(path, JSON.stringify(remoteConfidenceSnapshot))
       }
-      if (path === '/annunimas/core/projects/tasks/queue.jsonl') {
+      if (path === '/arda/core/projects/tasks/queue.jsonl') {
         return fileResult(path, '')
       }
       return fileResult(path, null)
@@ -71,10 +71,10 @@ describe('ARDA remote confidence runtime projection', () => {
 
     const bundle = await createCoreStateSource().loadBundle()
 
-    expect(mockedReadFile).toHaveBeenCalledWith('/annunimas/core/state/remote_confidence_snapshot.json')
-    expect(mockedReadFile).toHaveBeenCalledWith(`/annunimas/${DEFAULT_ARDA_HUD_SETTINGS.task_queue_path}`)
+    expect(mockedReadFile).toHaveBeenCalledWith('/arda/core/state/remote_confidence_snapshot.json')
+    expect(mockedReadFile).toHaveBeenCalledWith(`/arda/${DEFAULT_ARDA_HUD_SETTINGS.task_queue_path}`)
     expect(bundle.remoteConfidenceSnapshot).toMatchObject({
-      schema_version: 'annunimas.remote_confidence_snapshot.v1',
+      schema_version: 'arda.remote_confidence_snapshot.v1',
       mode: 'local_runtime_published',
       side_effect_policy: {
         writes_generated_state: true,
@@ -91,7 +91,7 @@ describe('ARDA remote confidence runtime projection', () => {
 
   it('loads data/prometheus/safe_local_work_cycle_preflight.json as a local-only ARDA projection', async () => {
     const safeLocalPreflight = {
-      schema_version: 'annunimas.safe_local_work_cycle_preflight.v1',
+      schema_version: 'arda.safe_local_work_cycle_preflight.v1',
       mode: 'safe_local_preflight_report',
       candidate_summary: {
         total_count: 12,
@@ -115,18 +115,18 @@ describe('ARDA remote confidence runtime projection', () => {
       },
     }
 
-    mockedFetchInventoryTree.mockResolvedValue(fileResult('/annunimas/tree', JSON.stringify({
+    mockedFetchInventoryTree.mockResolvedValue(fileResult('/arda/tree', JSON.stringify({
       name: 'empty',
       relative_path: 'empty',
-      path: '/annunimas/empty',
+      path: '/arda/empty',
       is_dir: true,
       children: [],
     })))
     mockedReadFile.mockImplementation(async (path: string) => {
-      if (path === '/annunimas/data/prometheus/safe_local_work_cycle_preflight.json') {
+      if (path === '/arda/data/prometheus/safe_local_work_cycle_preflight.json') {
         return fileResult(path, JSON.stringify(safeLocalPreflight))
       }
-      if (path === '/annunimas/core/projects/tasks/queue.jsonl') {
+      if (path === '/arda/core/projects/tasks/queue.jsonl') {
         return fileResult(path, '')
       }
       return fileResult(path, null)
@@ -134,9 +134,9 @@ describe('ARDA remote confidence runtime projection', () => {
 
     const bundle = await createCoreStateSource().loadBundle()
 
-    expect(mockedReadFile).toHaveBeenCalledWith('/annunimas/data/prometheus/safe_local_work_cycle_preflight.json')
+    expect(mockedReadFile).toHaveBeenCalledWith('/arda/data/prometheus/safe_local_work_cycle_preflight.json')
     expect(bundle.safeLocalWorkCyclePreflight).toMatchObject({
-      schema_version: 'annunimas.safe_local_work_cycle_preflight.v1',
+      schema_version: 'arda.safe_local_work_cycle_preflight.v1',
       mode: 'safe_local_preflight_report',
       candidate_summary: {
         total_count: 12,

@@ -34,7 +34,7 @@ export const DEFAULT_AGENT_PRESENCE_STATE: AgentPresenceState = Object.freeze({
 const PRESENCE_SCENARIOS: PresenceScenario[] = ['idle', 'briefing', 'routing', 'knowledge', 'council', 'alert', 'recovery']
 const PRESENCE_PHASES: PresencePhase[] = ['idle', 'agent_arrival', 'alert', 'awaiting_user', 'action_confirmed', 'resolved']
 const PRESENCE_URGENCIES: PresenceUrgency[] = ['normal', 'high']
-const PRESENCE_SOURCES: PresenceSource[] = ['annunimas', 'arda', 'operator', 'citadel']
+const PRESENCE_SOURCES: PresenceSource[] = ['arda', 'arda', 'operator', 'citadel']
 const SOVEREIGN_AGENT_IDS: SovereignAgentId[] = [
   'arandur',
   'athena',
@@ -147,7 +147,7 @@ function urgencyForPresence(event: ArdaPresenceEventV1): PresenceUrgency {
 }
 
 function sourceForPresence(source: string): PresenceSource {
-  return isPresenceSource(source) ? source : 'annunimas'
+  return isPresenceSource(source) ? source : 'arda'
 }
 
 export function derivePresenceStateFromArdaPresence(eventInput: ArdaPresenceEventInput): AgentPresenceState {
@@ -243,7 +243,7 @@ function titleAgent(agent: SovereignAgentId): string {
 }
 
 function derivePresenceStateFromEventLedgerRecord(record: ArdaPresenceEventLedgerRecord, fallbackTimestamp: string): AgentPresenceState | null {
-  if (readString(record.schema) !== 'annunimas.arda.presence_event.v1') return null
+  if (readString(record.schema) !== 'arda.arda.presence_event.v1') return null
   if (readString(record.kind) !== 'presence.agent_state') return null
 
   const entity = readObject(record.entity)
@@ -272,7 +272,7 @@ function derivePresenceStateFromEventLedgerRecord(record: ArdaPresenceEventLedge
     eventId: readString(record.id),
     missionId: readString(entity?.mission_id),
     anchorTarget,
-    source: 'annunimas',
+    source: 'arda',
     timestamp: normalizeTimestamp(record.timestamp_utc, fallbackTimestamp),
   }, fallbackTimestamp)
 }

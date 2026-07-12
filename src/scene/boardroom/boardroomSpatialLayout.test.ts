@@ -24,7 +24,7 @@ describe('boardroom spatial layout contract', () => {
     }
   })
 
-  it('defines configurable monitor and desk slots separately from Annunimas data', () => {
+  it('defines configurable monitor and desk slots separately from ARDA data', () => {
     expect(BOARDROOM_MONITOR_ZONES.map((zone) => zone.assignmentSlotId)).toEqual([
       'monitor_left_1',
       'monitor_left_2',

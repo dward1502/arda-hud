@@ -1,14 +1,14 @@
 // sigil: REPAIR
 import { describe, expect, it } from 'vitest'
 import type { ArdaBundle } from '../../../lib/ardaSource'
-import { createAnnunimasFleetViewModel } from './annunimasAdapter'
+import { createArdaFleetViewModel } from './ardaAdapter'
 
 function bundleWith(overrides: Partial<ArdaBundle>): ArdaBundle {
   return overrides as ArdaBundle
 }
 
-describe('annunimasAdapter', () => {
-  it('maps Annunimas fleet projections into the universal Fleet view model', () => {
+describe('ardaAdapter', () => {
+  it('maps ARDA fleet projections into the universal Fleet view model', () => {
     const bundle = bundleWith({
       generatedAt: '2026-06-26T00:00:00Z',
       operatorRuntimeStatus: {
@@ -51,7 +51,7 @@ describe('annunimasAdapter', () => {
       },
     })
 
-    const model = createAnnunimasFleetViewModel(bundle)
+    const model = createArdaFleetViewModel(bundle)
 
     expect(model.roleId).toBe('fleet')
     expect(model.status).toBe('attention')
@@ -72,8 +72,8 @@ describe('annunimasAdapter', () => {
     expect('raw' in model).toBe(false)
   })
 
-  it('returns a safe fallback instead of raw JSON when Annunimas projections are missing', () => {
-    const model = createAnnunimasFleetViewModel(bundleWith({ generatedAt: '2026-06-26T00:00:00Z' }))
+  it('returns a safe fallback instead of raw JSON when ARDA projections are missing', () => {
+    const model = createArdaFleetViewModel(bundleWith({ generatedAt: '2026-06-26T00:00:00Z' }))
 
     expect(model.status).toBe('empty')
     expect(model.providers).toEqual([])

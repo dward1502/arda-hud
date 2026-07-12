@@ -16,19 +16,19 @@ import {
   type WorkstationMetric,
 } from '../viewModels'
 
-export interface AnnunimasFleetTargetSummary {
+export interface ArdaFleetTargetSummary {
   displayName: string
   providerId: string
 }
 
-export interface AnnunimasFleetHealth {
+export interface ArdaFleetHealth {
   totalTargets: number
   liveTargets: number
   routableProviders: number
   intentionalOffline: number
   unexpectedOffline: number
-  intentionalOfflineTargets: AnnunimasFleetTargetSummary[]
-  unexpectedOfflineTargets: AnnunimasFleetTargetSummary[]
+  intentionalOfflineTargets: ArdaFleetTargetSummary[]
+  unexpectedOfflineTargets: ArdaFleetTargetSummary[]
 }
 
 function asRecord(value: unknown): JsonRecord | null {
@@ -196,7 +196,7 @@ function getLaneFitness(bundle: ArdaBundle): FleetLaneFitnessViewModel[] {
   })
 }
 
-function getOfflineTargets(operator: JsonRecord | null, key: string): AnnunimasFleetTargetSummary[] {
+function getOfflineTargets(operator: JsonRecord | null, key: string): ArdaFleetTargetSummary[] {
   return asArray(operator?.[key])
     .map((target) => asRecord(target))
     .filter((target): target is JsonRecord => target !== null)
@@ -206,7 +206,7 @@ function getOfflineTargets(operator: JsonRecord | null, key: string): AnnunimasF
     }))
 }
 
-export function createAnnunimasFleetHealth(bundle: ArdaBundle): AnnunimasFleetHealth {
+export function createArdaFleetHealth(bundle: ArdaBundle): ArdaFleetHealth {
   const operator = getOperatorRuntimeSurface(bundle)
   const summary = asRecord(operator?.summary)
   const fleet = asRecord(operator?.fleet)
@@ -228,7 +228,7 @@ function metric(id: string, label: string, value: number, tone: WorkstationMetri
   return { id, label, value, tone }
 }
 
-export function createAnnunimasFleetViewModel(bundle: ArdaBundle): FleetViewModel {
+export function createArdaFleetViewModel(bundle: ArdaBundle): FleetViewModel {
   const operator = getOperatorRuntimeSurface(bundle)
   if (!operator) {
     return createEmptyFleetViewModel()

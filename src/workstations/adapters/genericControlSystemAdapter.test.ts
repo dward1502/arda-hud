@@ -77,7 +77,7 @@ const fixture: GenericControlSystemManifest = {
 }
 
 describe('genericControlSystemAdapter', () => {
-  it('maps a non-Annunimas fixture into the universal Fleet view model', () => {
+  it('maps a non-ARDA fixture into the universal Fleet view model', () => {
     const model = createGenericFleetViewModel(fixture)
 
     expect(model.roleId).toBe('fleet')
@@ -104,7 +104,7 @@ describe('genericControlSystemAdapter', () => {
     expect('raw' in model).toBe(false)
   })
 
-  it('maps the same non-Annunimas fixture into the universal Work view model', () => {
+  it('maps the same non-ARDA fixture into the universal Work view model', () => {
     const model = createGenericWorkViewModel(fixture)
 
     expect(model.roleId).toBe('work')

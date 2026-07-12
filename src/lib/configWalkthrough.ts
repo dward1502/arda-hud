@@ -154,7 +154,7 @@ function buildProjectedJson(path: string, existing: JsonRecord, profile: ConfigW
   const governanceStrictness = getNumber(profile.settings.governance_strictness, 3)
   const base = {
     config_walkthrough: {
-      schema_version: 'annunimas.config_projection.v1',
+      schema_version: 'arda.config_projection.v1',
       profile_id: profile.id,
       profile_title: profile.title,
       product_posture: profile.productPosture,
@@ -224,7 +224,7 @@ function buildValidation(profile: ConfigWalkthroughProfile, generatedAtUtc: stri
   const missingTargets = changes.filter((change) => change.beforePreview === '').map((change) => change.path)
   const changedTargets = changes.filter((change) => change.changed).map((change) => change.path)
   return {
-    schema_version: 'annunimas.config_walkthrough_validation.v1',
+    schema_version: 'arda.config_walkthrough_validation.v1',
     authority: 'config_walkthrough_validator',
     generated_at_utc: generatedAtUtc,
     active_profile_id: profile.id,

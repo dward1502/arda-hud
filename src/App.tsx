@@ -58,10 +58,10 @@ import WorldRuntimeViewport from './scene/world/WorldViewport'
 import { calculateWorldDistrictUrgencies } from './scene/world/worldDistrictUrgency'
 
 import {
-  createAnnunimasFleetHealth,
-  createAnnunimasFleetViewModel,
-  type AnnunimasFleetHealth,
-} from './scene/workstations/adapters/annunimasAdapter'
+  createArdaFleetHealth,
+  createArdaFleetViewModel,
+  type ArdaFleetHealth,
+} from './scene/workstations/adapters/ardaAdapter'
 import {
   createCoreStateSource,
   type ArdaBundle,
@@ -431,8 +431,8 @@ export default function App() {
   const [councilObjections, setCouncilObjections] = useState('')
   const [councilValidators, setCouncilValidators] = useState('joulework,love_equation')
   const [councilMemoryLanes, setCouncilMemoryLanes] = useState('ceo_private_working,shared_executive')
-  const [councilMemoryWrites, setCouncilMemoryWrites] = useState('Discord ingress is canonical only via Annunimas state')
-  const [councilSynthesis, setCouncilSynthesis] = useState('Proceed with Discord as ingress, keep Annunimas state canonical, promote validated conclusions only.')
+  const [councilMemoryWrites, setCouncilMemoryWrites] = useState('Discord ingress is canonical only via ARDA state')
+  const [councilSynthesis, setCouncilSynthesis] = useState('Proceed with Discord as ingress, keep ARDA state canonical, promote validated conclusions only.')
   const [councilTriadRequired, setCouncilTriadRequired] = useState(false)
   const [councilHumanEscalated, setCouncilHumanEscalated] = useState(false)
   const [councilPromotedPrivateMemory, setCouncilPromotedPrivateMemory] = useState(false)
@@ -665,7 +665,7 @@ export default function App() {
     [bundle],
   )
   const fleetHealth = useMemo(
-    () => (bundle ? createAnnunimasFleetHealth(bundle) : {
+    () => (bundle ? createArdaFleetHealth(bundle) : {
       totalTargets: 0,
       liveTargets: 0,
       routableProviders: 0,
@@ -676,7 +676,7 @@ export default function App() {
     }),
     [bundle],
   )
-  const fleetViewModel = useMemo(() => (bundle ? createAnnunimasFleetViewModel(bundle) : null), [bundle])
+  const fleetViewModel = useMemo(() => (bundle ? createArdaFleetViewModel(bundle) : null), [bundle])
   const laneOwnership = fleetViewModel?.laneOwnership ?? []
   const laneHeadroom = fleetViewModel?.laneHeadroom ?? []
   const laneFitness = fleetViewModel?.laneFitness ?? []
@@ -936,7 +936,7 @@ export default function App() {
           authority={getString(bundle?.snapshot?.authority, 'arda_snapshot_projection')}
           loveEquation={formatMetric(getNumber(worldMetrics?.love_equation, 0))}
           activeTasks={formatMetric(getNumber(worldMetrics?.active_tasks, 0))}
-          schemaVersion={getString(bundle?.snapshot?.schema_version, 'annunimas.core.state.v1')}
+          schemaVersion={getString(bundle?.snapshot?.schema_version, 'arda.core.state.v1')}
           sourceCoverage={executiveOverviewCoverage}
           tag={snapshotTag}
         />

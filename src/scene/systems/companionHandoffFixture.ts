@@ -4,7 +4,7 @@ import type { ArdaPresenceEventInput } from '../../lib/ardaPresenceSchema'
 export const COMPANION_HANDOFF_KNOWLEDGE_EVENT = {
   id: 'gate-3.5g-athena-knowledge-handoff',
   timestamp: '2026-05-18T12:10:00.000Z',
-  source: 'annunimas',
+  source: 'arda',
   domain: 'knowledge',
   kind: 'presence.agent_message',
   severity: 'info',
