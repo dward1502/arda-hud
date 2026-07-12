@@ -709,19 +709,11 @@ const weathertopAdapter: SystemActionAdapter = {
   },
 }
 
-interface LocalActionInvokeResult {
-  ok?: boolean
-  message?: string
-  receiptPath?: string
-  resultPath?: string
-  generatedAt?: string
-}
-
-interface LocalFileActionInvokeResult {
-  success?: boolean
+export interface LocalFileActionInvokeResult {
+  success: boolean
   content?: string | null
   error?: string | null
-  path?: string
+  path: string
 }
 
 function stringPayload(payload: Record<string, unknown> | undefined, snakeKey: string, camelKey = snakeKey): string {
@@ -764,8 +756,8 @@ function newlineMemoryWrites(payload: Record<string, unknown> | undefined): { me
   return { memoryLanes, memoryWrites }
 }
 
-function requiredNumenorPath(payload: Record<string, unknown> | undefined): string {
-  return stringPayload(payload, 'numenor_path', 'numenorPath')
+function requiredArdaRoot(payload: Record<string, unknown> | undefined): string {
+  return stringPayload(payload, 'arda_root', 'ardaRoot')
 }
 
 function normalizeFileActionResult(
@@ -910,9 +902,9 @@ const tauriLocalCliAdapter: SystemActionAdapter = {
     action === 'athena.promote_policy_ready',
   execute: async (action, context) => {
     if (action === 'approve_human_augmentation') {
-      const numenorPath = requiredNumenorPath(context.payload)
+      const numenorPath = requiredArdaRoot(context.payload)
       if (!numenorPath) {
-        return { ok: false, provider: 'tauri-local-cli', message: 'Approval command requires numenor_path in the action payload' }
+        return { ok: false, provider: 'tauri-local-cli', message: 'Approval command requires arda_root in the action payload' }
       }
       try {
         const result = await safeTauriInvoke<LocalFileActionInvokeResult>('approve_human_augmentation_action', {
@@ -932,9 +924,9 @@ const tauriLocalCliAdapter: SystemActionAdapter = {
     }
 
     if (action === 'record_ceo_council_session') {
-      const numenorPath = requiredNumenorPath(context.payload)
+      const numenorPath = requiredArdaRoot(context.payload)
       if (!numenorPath) {
-        return { ok: false, provider: 'tauri-local-cli', message: 'CEO council session command requires numenor_path in the action payload' }
+        return { ok: false, provider: 'tauri-local-cli', message: 'CEO council session command requires arda_root in the action payload' }
       }
       const { memoryLanes, memoryWrites } = newlineMemoryWrites(context.payload)
       try {

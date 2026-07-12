@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "tauri:dev:stable": "PKG_CONFIG_PATH=/usr/lib64/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig __NV_DISABLE_EXPLICIT_SYNC=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 GDK_BACKEND=x11 tauri dev",
-    "tauri:build:stable": "bash -lc 'source ../../../scripts/runtime_build_env.sh && annunimas_runtime_build_env ../../.. && PKG_CONFIG_PATH=/usr/lib64/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig __NV_DISABLE_EXPLICIT_SYNC=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 GDK_BACKEND=x11 tauri build --no-bundle'",
+    "tauri:build:stable": "bash -lc 'source ../../../scripts/runtime_build_env.sh && arda_runtime_build_env ../../.. && PKG_CONFIG_PATH=/usr/lib64/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig __NV_DISABLE_EXPLICIT_SYNC=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 GDK_BACKEND=x11 tauri build --no-bundle'",
     "package:stable": "bash ../../../scripts/package_arda_hud.sh",
     "launch:stable": "bash ../../../scripts/launch_arda_hud.sh",
     "soterion:unicode": "bash scripts/soterion_unicode_guard.sh",

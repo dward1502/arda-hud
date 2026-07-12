@@ -74,9 +74,18 @@ export interface SourcePdfPreviewResult {
 }
 
 export interface HumanAugmentationApprovalRequest {
-  numenorPath: string
+  ardaRoot: string
   decisionClass: string
   commandSignature?: string | null
+  approvers?: string[]
+  evidence?: string[]
+  expiresAtUtc?: string | null
+  note?: string | null
+  status?: string | null
+}
+
+export interface CeoCouncilSessionRequest {
+  ardaRoot: string
   approvers: string[]
   evidence: string[]
   expiresAtUtc?: string | null
@@ -85,7 +94,7 @@ export interface HumanAugmentationApprovalRequest {
 }
 
 export interface CeoCouncilSessionRequest {
-  numenorPath: string
+  ardaRoot: string
   objective: string
   ceoIdentity?: string | null
   ctoIdentity?: string | null
@@ -127,20 +136,23 @@ export interface HudPulseEvent {
 
 // ============ Tauri IPC Functions ============
 
-export async function getNumenorPath(): Promise<string> {
-  if (IS_TAURI) return invoke<string>('get_numenor_path')
-  const envPath = import.meta.env?.VITE_NUMENOR_PATH
+export async function getArdaRoot(): Promise<string> {
+  if (IS_TAURI) return invoke<string>('get_arda_root')
+  const envPath = import.meta.env?.VITE_ARDA_ROOT
   if (envPath) return envPath
   const fallbackRoots = [
-    '/var/home/mythos/Annunimas',
-    '/home/user/Annunimas',
-    '/opt/annunimas',
+    '/var/home/mythos/Arda/core/state',
+    '/home/user/Arda/core/state',
+    '/opt/Arda/core/state',
+    '/var/home/mythos/Annunimas/core/state',
+    '/home/user/Annunimas/core/state',
+    '/opt/annunimas/core/state',
   ]
-  for (const root of fallbackRoots) {
-    const candidate = `${root}/core/state`
-    return candidate
-  }
-  return '/var/home/mythos/Annunimas/core/state'
+  return fallbackRoots[0]
+}
+
+export async function getNumenorPath(): Promise<string> {
+  return getArdaRoot()
 }
 
 export async function readFile(path: string): Promise<FileReadResult> {
@@ -148,42 +160,42 @@ export async function readFile(path: string): Promise<FileReadResult> {
 }
 
 export async function fetchInventoryTree(
-  numenorPath: string,
+  ardaRoot: string,
   relativePath = '.',
   maxDepth = 4
 ): Promise<FileReadResult> {
-  return invoke<FileReadResult>('fetch_inventory_tree', { numenorPath, relativePath, maxDepth })
+  return invoke<FileReadResult>('fetch_inventory_tree', { ardaRoot, relativePath, maxDepth })
 }
 
 export async function createScopedFolder(
-  numenorPath: string,
+  ardaRoot: string,
   relativePath: string
 ): Promise<FileReadResult> {
-  return invoke<FileReadResult>('create_scoped_folder', { numenorPath, relativePath })
+  return invoke<FileReadResult>('create_scoped_folder', { ardaRoot, relativePath })
 }
 
 export async function renameScopedPath(
-  numenorPath: string,
+  ardaRoot: string,
   oldRelativePath: string,
   newRelativePath: string
 ): Promise<FileReadResult> {
-  return invoke<FileReadResult>('rename_scoped_path', { numenorPath, oldRelativePath, newRelativePath })
+  return invoke<FileReadResult>('rename_scoped_path', { ardaRoot, oldRelativePath, newRelativePath })
 }
 
 export async function deleteScopedPath(
-  numenorPath: string,
+  ardaRoot: string,
   relativePath: string,
-  recursive: boolean
+  recursive = false
 ): Promise<FileReadResult> {
-  return invoke<FileReadResult>('delete_scoped_path', { numenorPath, relativePath, recursive })
+  return invoke<FileReadResult>('delete_scoped_path', { ardaRoot, relativePath, recursive })
 }
 
 export async function writeScopedFile(
-  numenorPath: string,
+  ardaRoot: string,
   relativePath: string,
   content: string
 ): Promise<FileReadResult> {
-  return invoke<FileReadResult>('write_scoped_file', { numenorPath, relativePath, content })
+  return invoke<FileReadResult>('write_scoped_file', { ardaRoot, relativePath, content })
 }
 
 export async function openSourcePath(sourcePath: string): Promise<SourcePathResult> {
