@@ -106,7 +106,7 @@ export const DEFAULT_BOARDROOM_SCENE_SLOT_ASSIGNMENTS: BoardroomSceneSlotAssignm
   view_desk_l: 'governance_guardhouse',
   view_desk_control_panel: 'sovereign_world',
   view_desk_r: 'human_realm',
-  view_desk_aux: 'hermes_dashboard',
+  view_desk_aux: 'hermes_runtime',
 }
 
 export const BOARDROOM_WORKSTATION_ROLE_PROFILES: BoardroomRoleAssignmentProfile[] = [
@@ -218,7 +218,7 @@ const DEFAULT_ASSIGNMENT_METADATA: Record<BoardroomSceneSlotId, Omit<BoardroomSl
   },
   view_desk_aux: {
     component_id: 'hermes-dashboard-workstation',
-    source_zone_id: 'hermes_dashboard',
+    source_zone_id: 'hermes_runtime',
     title: 'Hermes Dashboard',
     module_ids: ['hermes_dashboard', 'operations_and_packages'],
     presentation_modes: ['in_scene', 'native_window'],
@@ -259,7 +259,7 @@ function resolveAssignmentProfile(sourceZoneId: string): BoardroomRoleAssignment
 }
 
 function createDefaultSurfaceLayout(slotId: BoardroomSceneSlotId, sourceZoneId: string, componentId: string): BoardroomSurfaceLayout {
-  if (sourceZoneId === 'hermes_dashboard') {
+  if (sourceZoneId === 'hermes_runtime') {
     return {
       enabled: true,
       adapter_type: 'service_embed',

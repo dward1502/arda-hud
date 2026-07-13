@@ -177,8 +177,9 @@ Each slot can include a `surface_layout` with:
 Settings displays this data for all upper monitor and desk slots and can edit
 core surface fields, multi-widget preview composition, per-widget bindings, and
 service presets. The boardroom preview layer renders compact widgets from this
-contract. Beelink Grafana and Open WebUI have safe local-service manifests;
-native focus/embed proof is the next Phase 8 surface task.
+contract. Beelink Grafana and Open WebUI have native-window-focused local-service
+manifests; inline embedding is disabled because Grafana returns `X-Frame-Options:
+deny`, while Open WebUI reachability has been restored.
 
 ## Build And Test
 

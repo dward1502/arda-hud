@@ -16,6 +16,57 @@ import {
   summarizeReadable,
   titleFromPath,
 } from './ardaReaders'
+
+const BUNDLE_READ_LABEL_RE = /\b(?:readJson|readJsonLines|readText)\(([^)]+)\)/i
+const bundleMetric = (() => {
+  let t0 = 0
+  let wrap = 0
+  return {
+    clear() {
+      t0 = 0
+      wrap = 0
+      ;(globalThis as Record<string, unknown>).__ARDA_BUNDLE_PHASE__ = 'bundle'
+    },
+    begin() {
+      t0 = performance.now()
+      wrap = 0
+      ;(globalThis as Record<string, unknown>).__ARDA_BUNDLE_PHASE__ = 'bundle'
+      console.info(`[bundle] begin #${wrap}`)
+    },
+    async mark(label: string, next: () => void | Promise<void>) {
+      const stamp = performance.now()
+      const delta = t0 ? stamp - t0 : 0
+      const name = typeof label === 'string' ? label.replace(BUNDLE_READ_LABEL_RE, '$1') : String(label)
+      ;(globalThis as Record<string, unknown>).__ARDA_BUNDLE_PHASE__ = name
+      console.info(`[bundle] ${name} +${delta.toFixed(1)}ms`)
+      t0 = stamp
+      const result = await Promise.resolve(next())
+      console.info(`[bundle] ${name} done`)
+      return result
+    },
+    increment() {
+      wrap += 1
+      console.info(`[bundle] retry #${wrap}`)
+      return wrap
+    },
+  }
+})()
+
+const timedReadJson = async (rootPath: string, relativePath: string) => {
+  const label = `readJson ${relativePath}`
+  return bundleMetric.mark(label, () => readJson(rootPath, relativePath))
+}
+
+const timedReadJsonLines = async (rootPath: string, relativePath: string) => {
+  const label = `readJsonLines ${relativePath}`
+  return bundleMetric.mark(label, () => readJsonLines(rootPath, relativePath))
+}
+
+const timedReadText = async (rootPath: string, relativePath: string) => {
+  const label = `readText ${relativePath}`
+  return bundleMetric.mark(label, () => readText(rootPath, relativePath))
+}
+
 import type {
   ArdaBundle,
   ArdaControlLoopTruth,
@@ -894,7 +945,17 @@ export function createCoreStateSource(): ArdaDataSource {
   return {
     name: 'CoreStateSource',
     async loadBundle(): Promise<ArdaBundle> {
-      const { rootPath, settings } = await loadArdaHudSettings()
+      bundleMetric.clear()
+      bundleMetric.begin()
+      const asyncBundle = (attempt = 1) => this._loadBundleCore(attempt)
+      return bundleMetric.mark('loadArdaHudSettings', async () => {
+        const { rootPath, settings } = await loadArdaHudSettings()
+        const bundle = await asyncBundle(1)
+        return bundle
+      })
+    },
+    async _loadBundleCore(attempt: number): Promise<ArdaBundle> {
+      const { rootPath, settings } = await bundleMetric.mark('loadArdaHudSettings', () => loadArdaHudSettings())
       const [
         snapshot,
         remoteConfidenceSnapshot,

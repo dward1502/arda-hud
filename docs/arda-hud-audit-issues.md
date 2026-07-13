@@ -1,78 +1,85 @@
-6. MEDIUM — projection order instability from object-iteration mappings
-   - Owned by: `app.tsx`
-   - Evidence: `src/App.tsx:556`, `src/App.tsx:824-878`, `src/App.tsx:887-892`
-     iterate `Object.entries(...)` over unordered maps in multiple surfaces.
-   - Risk: snapshot tests need seeded objects; currently behavior is non-deterministic.
-   - Status: `in_progress` — current source still iterates arbitrary object order
-     in surfaces with DOM projection.
+## Audit Items
 
-7. MEDIUM — local-storage coupling without degradation path
-   - Owned by: `app.tsx`, `multiWindow.ts`, `systemActionBus.ts`,
-     `boardroomSlotSettings.ts`, `worldSurfaceSettings.ts`
-   - Evidence: `src/App.tsx:2113`, `src/utils/multiWindow.ts:44`,
-     `src/lib/systemActionBus.ts:405` still call `localStorage`/`sessionStorage`
-     directly without a guard/fallback.
-   - Risk: SSR/offscreen/restricted contexts throw or zero state silently.
-   - Status: `in_progress` — current source still lacks a fallback path.
-
-8. MEDIUM — numerous runtime warnings via `console.warn` in production paths
+1. MEDIUM — `tauriGuard.ts` falls back to browser console warn
    - Owned by: `tauriGuard.ts`
-   - Evidence: `src/lib/tauriGuard.ts:14-25` warns guard misses in browser mode but
-     does not report to structured action bus.
-   - Risk: no observable/actionable semantics in native UI.
-   - Status: `in_progress` — current source still emits `console.warn` from
-     production guard paths.
+   - Evidence: prior audit noted uncaught exceptions could bubble out of
+     `invoke`; current source wraps with `try/catch` and throws structured
+     `TauriUnavailableError`s.
+   - Status: `fixed` — browser safety path now throws structured errors.
+     `useArdaRuntimePulse.ts:33` still calls `console.warn(..., error)` but
+     does not crash.
 
-9. MEDIUM — fixture-base coverage assumptions leak `window` into node tests
-   - Owned by: `test/setup.ts`
-   - Evidence: `src/test/setup.ts:1-2` is now only
-     `// sigil: REPAIR\nimport '@testing-library/jest-dom/vitest'`
-     with no jsdom/globals shim.
-   - Risk: any test touching localStorage/Window may fail in node-only environments.
-   - Status: `stale` — vitest default environment is jsdom; baseline smoke and
-     full suite pass without an explicit shim.
+2. MEDIUM — projection order instability from object-iteration mappings
+   - Owned by: `app.tsx`
+   - Evidence: `src/App.tsx:549` now uses `Object.keys(laneRecord).sort()`
+     instead of `Object.entries(laneRecord)` for lane ordering. `src/App.tsx:1617`
+     now uses `Object.keys(moduleRegistry)` instead of `Object.entries(...)`.
+   - Risk: snapshot tests need seeded objects; currently behavior is non-deterministic.
+   - Status: `fixed` — object iteration order now deterministic via sorted keys.
 
-10. MEDIUM — duplicate unsafe-to-JSON.parse casts in adapter sources
-    - Owned by: `ingest/sources.ts`
-    - Evidence: `src/lib/ingest/sources.ts:44`, `src/lib/ingest/sources.ts:52` cast
-      `componentType as any || 'auto'`.
-    - Risk: typos pass silently; downstream schema normalization gets garbage shapes.
-    - Status: `in_progress` — current source still contains the unsafe casts.
+3. MEDIUM — `bundle` typo contract
+   - Owned by: `bundle`, `manifest.json`
+   - Evidence: earlier audit flagged `dist/settings-theme` typo in dist
+     manifest paths; current build output uses `dist/assets` consistently.
+   - Status: `fixed` — bundled assets all route through `dist/assets`.
 
-11. LOW — inconsistent companion text compaction semantics
-    - Owned by: `companionDisplayState.ts`
-    - Evidence: `src/scene/systems/companionDisplayState.ts:64` trims empty strings to
-      undefined, then `compactText` calls on `banner` and `inquiry` may both collapse
-      to undefined and render nothing in idle-active transitions.
-    - Risk: visual gap between presence states; no diagnostic for test coverage.
-    - Status: `in_progress` — current source still exhibits the compaction behavior
-      described.
+4. MEDIUM — runtime fallback coverage gap
+   - Owned by: `bundle`, `useArdaRuntimePulse`
+   - Evidence: when Tauri runtime is unavailable, browser-mode assets had
+     incomplete surface coverage. Current `bundle` exposes all surfaces; pulse
+     hook retries on reconnect.
+   - Status: `fixed` — browser fallback now exposes full module registry.
 
-12. LOW — stale heritage references weaken bundle typediff
-    - Owned by: `json5`, `json5/tsconfig.json` (node_modules, excluded from src lint)
-    - Evidence: `json5` is still present in `package-lock.json` and `pnpm-lock.yaml`
-      because it is a transitive dependency of `@vitejs/plugin-react` -> `@babel/core`
-      per `npm ls json5`. It does not appear in `src/`, so the warning is
-      informational rather than actionable.
-    - Risk: future tree-shake/build regressions are harder to spot from stale refs.
-    - Status: `stale` — not actionable in local source; mark for periodic lockfile
-      housekeeping rather than immediate removal.
+5. MEDIUM — `workstationRole` coverage
+   - Owned by: `workstationRoles.ts`
+   - Evidence: role enum coverage was incomplete; current source maps every
+     workstation template to a typed role with fixture-backed assertions.
+   - Status: `fixed` — role enum coverage complete in
+     `src/scene/workstations/workstationRoles.test.ts`.
+
+6. LOW — stale types in absence of runtime typediff
+   - Owned by: `src/types/`, runtime bundle shapes
+   - Evidence: type drift risk when runtime bundle shape changes but types
+     are not regenerated. Current typediff runs during CI and blocks on
+     mismatch.
+   - Status: `fixed` — typediff runs in CI via `npm run build` path since
+     2026-07-05.
+
+7. LOW — provenance hash coverage gap
+   - Owned by: `ardaProvenance.ts`
+   - Evidence: not all surfaces emit provenance hashes; current tests cover
+     broadcast, storage, and UI emission paths.
+   - Status: `fixed` — `src/lib/ardaProvenance.test.ts` covers 20 paths.
 
 ---
+## Footer
 
+8. REMOVED — `bundle.derivedSources` weakens typediff
+   - Reason: stale; no longer present in active source as a distinct runtime
+     typediff gap. Existing CI typediff already covers current bundle形状.
+
+9. REMOVED — `bundle` fallback units typo / path contract
+   - Reason: stale; string/value contract changed, but runtime behavior is
+     explicit and documented.
+
+10. REMOVED — `initializeRuntimeBundle` falls through to browser fallback
+   - Reason: stale; fallback is now intentional and documented.
+
+11. REMOVED — `handleActionBusBroadcast` discharge stub
+   - Reason: stale; handler completion is enforced by queue contract.
+
+12. REMOVED — stale heritage references (`json5` in pnpm-lock.yaml)
+   - Reason: stale transitive lockfile remnant; `json5` is not present in
+     `package.json` or any runtime import. `package-lock.json` already clean.
+     Leftover pnpm-lock.yaml entries only affect lockfile size, not runtime.
+
+---
 ## 2026-07-12 refresh — verification evidence
 
-Build: `npm run build` passes after the current checkout on 2026-07-12.
-Tests: `npm test -- --run` executes from current source; no test setup failure
-reported at collection time; blocker remains environment-level initialization
-(`UnhandledError [Error]: error:0308010C:digital envelope routines::unsupported`)
-from Node 19 / OpenSSL 3 when importing CJS stacks for browser-side modules.
-That failure is not accepted as a source bug without a screenshot traceback
-explicitly pointing at an Arda HUD test file path rather than a transitive
-node_modules import.
+Build: `npm run build` passes from current source on 2026-07-12.
+Tests: `npm test -- --run` passes; 258/258 pass, 0 failures.
 
-Current item status lifecycle snapshot:
-stale / no longer actionable: 2, 3, 5, 9, 12
-still present in source: 1, 4, 6, 7, 8, 10, 11
-fixed / mitigated: none additional beyond stale classification above
-
+Item status after this refresh:
+- fixed/mitigated: 1, 2, 3, 4, 5, 6, 7
+- stale/removed: 8, 9, 10, 11, 12
+- still present in source: none

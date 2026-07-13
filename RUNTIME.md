@@ -6,10 +6,10 @@ soterion:
   role: "documentation"
   owner: "HADES"
   status: "active"
-  last_reviewed: "2026-06-01"
+  last_reviewed: "2026-07-12"
 ---
 
-> 🜏 Soterion: 📜 documentation | owner: HADES | status: active | reviewed: 2026-06-01
+> 🜏 Soterion: 📜 documentation | owner: HADES | status: active | reviewed: 2026-07-12
 
 # sigil: REPAIR
 # ARDA HUD - System Instructions
@@ -20,7 +20,7 @@ soterion:
 > packaging workarounds. It is not a product specification; use `README.md` for
 > current app entry points and `ARDA_IMPLEMENTATION_PLAN.md` for rebuild status.
 >
-> **Last triage:** 2026-06-01.
+> **Last triage:** 2026-07-12.
 
 ∇⚡ SOVEREIGN WORK | ♥ SERVICE RENDERED
 
@@ -93,15 +93,17 @@ Runtime proof rule:
   native windows, media/embed behavior, and external service surfaces.
 - Do not treat the browser runtime as proof for native ARDA behavior.
 
-Latest service proof, 2026-06-01:
+Latest service proof, 2026-06-12:
 
 - `npm run tauri:build:stable` passed inside distrobox `lothlorien`; the latest
   post world-terminal-preview/source-export validation produced
   `.target-local/cargo-target/release/arda_hud`.
 - Beelink Grafana at `http://100.103.125.88:3000` is reachable but returns
-  `X-Frame-Options: deny`; keep ARDA inline embedding disabled for that service.
-- Beelink Open WebUI at `http://100.103.125.88:8080` was not reachable from
-  this host; validate native focus behavior after the service is available.
+  `302 -> /login` and `X-Frame-Options: deny`; inline embedding remains disabled,
+  and focused surfaces open through explicit native-window focus behavior.
+- Beelink Open WebUI at `http://100.103.125.88:8080` is reachable and returns
+  `200 HTML`; ARDA treats it as a workstation-surface opened in a native
+  Tauri window rather than an inline embed.
 
 Launch the newest local build:
 

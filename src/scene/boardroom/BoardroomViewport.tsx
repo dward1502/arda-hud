@@ -492,7 +492,7 @@ function instrumentModelForAssignment(
 ): HudInstrumentModel {
   const serviceManifest = getSurfaceAdapterManifest(assignment?.sourceZoneId)
   const tone = toneForAssignment(assignment)
-  const isHermes = assignment?.sourceZoneId === 'hermes_dashboard'
+  const isHermes = assignment?.sourceZoneId === 'hermes_runtime'
   const seed = (assignment?.sourceZoneId ?? zone.id).split('').reduce((sum, char) => sum + char.charCodeAt(0), 0)
   const states: Array<'good' | 'warn' | 'alert' | 'dim'> = ['good', 'good', 'warn', 'dim', 'good', seed % 5 === 0 ? 'alert' : 'good']
   const nodes = Array.from({ length: 9 }, (_, index) => {
@@ -920,7 +920,7 @@ function BoardroomScene({
         const assignment = getSlotAssignment(sceneWorkstations, slotAssignments, slot)
         const workstationZoneId = getSlotWorkstationZoneId(slot, assignment)
         const surfaceLayout = slot.assignmentSlotId ? surfaceLayouts[slot.assignmentSlotId] : undefined
-        const isHermesSlot = assignment?.sourceZoneId === 'hermes_dashboard'
+        const isHermesSlot = assignment?.sourceZoneId === 'hermes_runtime'
         return (
         <InteractionPad
           key={slot.id}

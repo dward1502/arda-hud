@@ -111,7 +111,7 @@ export async function projectQueueSummary(
   const countsByStatus = Object.fromEntries(
     Object.entries(countsByStatusRaw)
       .map(([status, value]) => [getString(status), getNumber(value, 0)])
-      .filter(([, count]) => count > 0),
+      .filter(([, count]) => Number(count) > 0),
   )
 
   const recentTasks = asArray(projectTasks?.recent)

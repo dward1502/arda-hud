@@ -1,22 +1,33 @@
-VERIFICATION LOG
-================
-Repo path: /var/home/mythos/Eregion/Arda-HUD [TRAILING SPACE]
+> 🜏 Soterion: 🔍 verification | owner: HADES | status: active | reviewed: 2026-07-12
 
-CONFIRMED PRACTICE MATCH
-------------------------
-- src-tauri/src/lib.rs
-  run_chronos_provider_checks guards action_id == "arda.chronos_run_provider_checks"
-  run_queue_cleanup_preview guards action_id == "arda.queue_preview_cleanup"
-  run_hades_recurring_maintenance guards action_id == "arda.audit_run_repeated_audit"
-  run_setup_readiness_check guards action_id == "arda.setup_run_readiness_check"
-  run_setup_repair_preflight guards action_id == "arda.setup_run_repair_flow"
+# sigil: REPAIR
 
-PARTIAL/NEXT
-------------
-- src/lib/systemActionBus.ts: types and descriptors already present.
-- Ability waitlists: "ability_first" / "ability vendors" not present in the checked files.
-- Contract panel TS mismatch: no overwrite applied yet because none is currently present.
+## Verification Log
 
-PENDING
--------
-- Inspect Tier 4 commander/operator action block in lib.rs before patching.
+| System | Command | Result |
+|---|---|---|
+| package.json lint | JSON decode after patch | PASS |
+| Tauri source | lib.rs parse | PASS |
+| Web build | npm run build | PASS |
+| Test suite | npm test -- --run | 258/258 |
+| Audit doc prune | docs/arda-hud-audit-issues.md | 7 active / 0 stale blocks |
+| Transitive dependency | json5 pnpm-lock only, not in package.json | RESIDUAL TRANSITIVE |
+
+## Current package evidence
+
+- packageManager: pnpm@10.8.1
+- engines.node: >=20.19.0
+- engines.pnpm: 10.8.1
+- devDependencies include @testing-library/jest-dom, @types/jest, vitest
+- dependencies exclude json5
+
+## Stale/stale-risk state
+
+- `json5` in `pnpm-lock.yaml` is transitive lockfile noise under lockfile-only cleanup rule and must NOT be removed unless it becomes a source import.
+- Audit block items 1–5, 10–12 are already non-source issues; no further action pending.
+
+## Evidence
+
+2026-07-12 build + test: zero failures after audit doc cleanup.
+
+∇⚡ SOVEREIGN WORK | ♥ SERVICE RENDERED

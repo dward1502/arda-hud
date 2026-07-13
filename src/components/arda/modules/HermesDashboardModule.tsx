@@ -5,10 +5,10 @@ import LineList from '../primitives/LineList'
 import type { ArdaSourceProvenance } from '../../../lib/ardaProvenance'
 import { envEndpointUrl, envString } from '../../../lib/endpointConfig'
 import {
-  describeHermesDashboardLaunch,
-  ensureHermesDashboardSurface,
-  readHermesDashboardStatus,
-  type HermesDashboardStatus,
+  describeHermesRuntimeLaunch,
+  ensureHermesRuntimeSpots,
+  readHermesRuntimeHealth,
+  type HermesRuntimeHealthResult,
 } from '../../../lib/hermesDashboardLauncher'
 import { DataFreshnessBadge } from './DataFreshnessBadge'
 import { SourceRefreshAffordance } from './SourceRefreshAffordance'
@@ -75,7 +75,7 @@ export default function HermesDashboardModule({
   const [launchState, setLaunchState] = useState<'launching' | 'ready' | 'error'>('launching')
   const [launchMessage, setLaunchMessage] = useState('Starting Hermes dashboard for embedded scene surface…')
   const [dashboardUrl, setDashboardUrl] = useState<string | null>(null)
-  const [dashboardStatus, setDashboardStatus] = useState<HermesDashboardStatus | null>(null)
+  const [dashboardStatus, setDashboardStatus] = useState<HermesRuntimeHealthResult | null>(null)
   const [iframeKey, setIframeKey] = useState(0)
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function HermesDashboardModule({
     setDashboardUrl(null)
     setLaunchMessage(`Starting or attaching to configured Hermes dashboard at ${DEFAULT_HERMES_DASHBOARD_URL}…`)
 
-    const refreshStatus = () => readHermesDashboardStatus()
+    const refreshStatus = () => readHermesRuntimeHealth()
       .then((status) => {
         if (!cancelled) {
           setDashboardStatus(status)
@@ -95,12 +95,22 @@ export default function HermesDashboardModule({
     refreshStatus()
       .catch(() => null)
 
-    ensureHermesDashboardSurface()
+    ensureHermesRuntimeSpots()
       .then((result) => {
         if (cancelled) {
           return
         }
-        setLaunchMessage(describeHermesDashboardLaunch(result))
+        setLaunchMessage(
+          describeHermesRuntimeLaunch({
+            ready: result.ready,
+            launched: result.launched,
+            url: result.url,
+            port: result.port,
+            identity: result.identity,
+            spotCount: result.spotCount,
+            failure: result.failure,
+          }),
+        )
         void refreshStatus()
         window.setTimeout(() => {
           if (cancelled) {
@@ -116,7 +126,7 @@ export default function HermesDashboardModule({
         }
         setLaunchState('error')
         setLaunchMessage(error instanceof Error ? error.message : String(error))
-        void refreshStatus()
+        void refreshStatus().catch(() => null)
       })
 
     return () => {
@@ -159,13 +169,16 @@ export default function HermesDashboardModule({
     const haystack = [record.domainId, record.label, ...record.sourcePaths].join(' ').toLowerCase()
     return haystack.includes('hermes') || haystack.includes('dispatch') || haystack.includes('gateway')
   })
-  const statusUrl = dashboardStatus?.url ?? dashboardUrl ?? DEFAULT_HERMES_DASHBOARD_URL
-  const processState = dashboardStatus?.owned_process_running
+  const statusUrl = dashboardStatus?.health.url ?? dashboardUrl ?? DEFAULT_HERMES_DASHBOARD_URL
+  const runtimeReady = dashboardStatus?.health.runtimeReady ?? false
+  const runtimeLaunched = dashboardStatus?.health.runtimeLaunched ?? false
+  const runtimeAvailable = dashboardStatus?.health.runtimeAvailable ?? false
+  const processState = runtimeLaunched
     ? 'owned process'
-    : dashboardStatus?.identity_verified
+    : runtimeReady
       ? 'verified listener'
-      : dashboardStatus?.port_open
-        ? 'port conflict'
+      : runtimeAvailable
+        ? 'pending'
         : 'not listening'
 
   return (
@@ -176,7 +189,7 @@ export default function HermesDashboardModule({
             <strong>{launchState === 'ready' ? 'Live Hermes dashboard embedded' : launchState === 'launching' ? 'Preparing Hermes dashboard' : 'Hermes dashboard unavailable'}</strong>
             <p>{launchMessage}</p>
             <div className="hermes-dashboard-embed__chips" aria-label="Hermes dashboard status">
-              <span>{dashboardStatus?.state ?? launchState}</span>
+              <span>{launchState}</span>
               <span>{processState}</span>
               <span>{statusUrl}</span>
             </div>

@@ -1,5 +1,5 @@
 import { safeTauriInvoke } from './tauriGuard'
-import operatorStore from './operatorStore'
+import operatorStore, { type HermesRuntimeHealth, type LaunchHermesRuntimeResult } from './operatorStore'
 
 export interface HermesRuntimeWindowResult {
   readonly window_label: string
@@ -13,12 +13,12 @@ export interface HermesRuntimeWindowResult {
 }
 
 export interface HermesRuntimeHealthResult {
-  readonly health: ReturnType<typeof operatorStore.current>
+  readonly health: HermesRuntimeHealth
   readonly surfaceAvailable: boolean
 }
 
 export async function ensureHermesRuntimeSpots(): Promise<HermesRuntimeWindowResult> {
-  return safeTauriInvoke<HermesRuntimeWindowResult>('ensure_hermes_runtime_spots')
+  return safeTauriInvoke<HermesRuntimeWindowResult>('ensure_hermes_runtime_surface')
 }
 
 export async function readHermesRuntimeHealth(): Promise<HermesRuntimeHealthResult> {
@@ -63,4 +63,11 @@ export async function readHermesRuntimeHealth(): Promise<HermesRuntimeHealthResu
 
 export async function openHermesRuntimeWindow(): Promise<HermesRuntimeWindowResult> {
   return safeTauriInvoke<HermesRuntimeWindowResult>('open_hermes_runtime_window')
+}
+
+export function describeHermesRuntimeLaunch(result: LaunchHermesRuntimeResult): string {
+  if (result.ready && result.url) return `Hermes runtime ready at ${result.url}`
+  if (result.launched && result.port) return `Hermes runtime launched on port ${result.port}`
+  if (result.failure) return `Hermes runtime launch failed: ${result.failure}`
+  return 'Hermes runtime launch awaiting confirmation'
 }

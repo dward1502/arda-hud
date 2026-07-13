@@ -53,7 +53,7 @@ describe('surface adapter manifests', () => {
     expect(getSurfaceAdapterManifest('routing_and_comms')).toBeNull()
   })
 
-  it('resolves focused adapter contracts without enabling unsafe inline views', () => {
+  it('resolves focused adapter contracts with inline-embed status', () => {
     expect(getSurfaceAdapterFocusContract('service_beelink_grafana')).toMatchObject({
       focusMode: 'native_window',
       target: 'http://100.103.125.88:3000',

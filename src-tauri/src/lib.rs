@@ -391,7 +391,7 @@ fn resolve_ardas_root() -> String {
         "ARDA_NUMENOR_ROOT",
         "NUMENOR_ROOT",
         "NUMENOR_PRIME_ROOT",
-        "ANNUNIMAS_ROOT",
+        "ARDA_ROOT",
         "ANNUNIMAS_NUMENOR_ROOT",
     ]) {
         return path;
@@ -511,34 +511,6 @@ fn read_file(path: String) -> FileReadResult {
 }
 
 #[tauri::command]
-fn read_yaml_file(path: String) -> FileReadResult {
-    let full_path = PathBuf::from(&path);
-
-    match fs::read_to_string(&full_path) {
-        Ok(content) => match serde_yaml::from_str::<serde_yaml::Value>(&content) {
-            Ok(_) => FileReadResult {
-                success: true,
-                content: Some(content),
-                error: None,
-                path: path.clone(),
-            },
-            Err(e) => FileReadResult {
-                success: false,
-                content: None,
-                error: Some(format!("YAML parse error: {}", e)),
-                path: path.clone(),
-            },
-        },
-        Err(e) => FileReadResult {
-            success: false,
-            content: None,
-            error: Some(e.to_string()),
-            path: path.clone(),
-        },
-    }
-}
-
-#[tauri::command]
 fn get_numenor_path() -> String {
     resolve_ardas_root()
 }
@@ -642,15 +614,15 @@ fn run_chronos_provider_checks(
         return Err(format!("unsupported CHRONOS provider action: {action_id}"));
     }
 
-    let annunimas_root = resolve_ardas_root();
+    let arda_root = resolve_ardas_root();
     let state_path = "core/state/chronos_runtime.json";
     let mut command = Command::new("cargo");
     command
         .arg("run")
         .arg("-p")
-        .arg("annunimas-chronos")
-        .env("ANNUNIMAS_ROOT", &annunimas_root)
-        .current_dir(&annunimas_root);
+        .arg("arda-chronos")
+        .env("ARDA_ROOT", &arda_root)
+        .current_dir(&arda_root);
     let output = run_bounded_command(command, Duration::from_secs(45), "CHRONOS provider checks")?;
 
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -667,7 +639,7 @@ fn run_chronos_provider_checks(
     }
 
     let result_path = state_path.to_string();
-    let state_json = fs::read_to_string(Path::new(&annunimas_root).join(&result_path))
+    let state_json = fs::read_to_string(Path::new(&arda_root).join(&result_path))
         .ok()
         .and_then(|content| serde_json::from_str::<serde_json::Value>(&content).ok())
         .unwrap_or_else(|| serde_json::Value::Null);
@@ -692,18 +664,18 @@ fn run_queue_cleanup_preview(
         ));
     }
 
-    let annunimas_root = resolve_ardas_root();
+    let arda_root = resolve_ardas_root();
     let state_path = "core/state/queue_summary.json";
     let mut command = Command::new("cargo");
     command
         .arg("run")
         .arg("-p")
-        .arg("annunimas-cli")
+        .arg("arda-cli")
         .arg("--")
         .arg("export")
         .arg("autonomy-resume")
-        .env("ANNUNIMAS_ROOT", &annunimas_root)
-        .current_dir(&annunimas_root);
+        .env("ARDA_ROOT", &arda_root)
+        .current_dir(&arda_root);
     let output = run_bounded_command(command, Duration::from_secs(45), "queue cleanup preview")?;
 
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -720,7 +692,7 @@ fn run_queue_cleanup_preview(
     }
 
     let result_path = state_path.to_string();
-    let state_json = fs::read_to_string(Path::new(&annunimas_root).join(&result_path))
+    let state_json = fs::read_to_string(Path::new(&arda_root).join(&result_path))
         .ok()
         .and_then(|content| serde_json::from_str::<serde_json::Value>(&content).ok())
         .unwrap_or_else(|| serde_json::Value::Null);
@@ -750,7 +722,7 @@ fn run_hades_recurring_maintenance(
         ));
     }
 
-    let annunimas_root = resolve_ardas_root();
+    let arda_root = resolve_ardas_root();
     let receipt_path = "core/state/hades_nightly_operations.json";
     let output = run_bounded_command(
         {
@@ -758,8 +730,8 @@ fn run_hades_recurring_maintenance(
             command
                 .arg("scripts/hades_nightly_operations.py")
                 .arg("--root")
-                .arg(&annunimas_root)
-                .current_dir(&annunimas_root);
+                .arg(&arda_root)
+                .current_dir(&arda_root);
             command
         },
         Duration::from_secs(120),
@@ -781,7 +753,7 @@ fn run_hades_recurring_maintenance(
 
     let summary = serde_json::from_str::<serde_json::Value>(&stdout)
         .unwrap_or_else(|_| serde_json::Value::Null);
-    let state_json = fs::read_to_string(Path::new(&annunimas_root).join(receipt_path))
+    let state_json = fs::read_to_string(Path::new(&arda_root).join(receipt_path))
         .ok()
         .and_then(|content| serde_json::from_str::<serde_json::Value>(&content).ok())
         .unwrap_or_else(|| serde_json::Value::Null);
@@ -805,7 +777,7 @@ fn run_hades_recurring_maintenance(
 }
 
 fn run_setup_console_audit_receipt(
-    annunimas_root: &str,
+    arda_root: &str,
     out_dir: &str,
     state_path: &str,
     label: &str,
@@ -815,7 +787,7 @@ fn run_setup_console_audit_receipt(
     rust_command
         .arg("run")
         .arg("-p")
-        .arg("annunimas-cli")
+        .arg("arda-cli")
         .arg("--")
         .arg("onboarding")
         .arg("readiness")
@@ -823,56 +795,29 @@ fn run_setup_console_audit_receipt(
         .arg(out_dir)
         .arg("--output")
         .arg(state_path)
-        .current_dir(annunimas_root);
+        .current_dir(arda_root);
     let output = match run_bounded_command(
         rust_command,
         Duration::from_secs(120),
-        &format!("{label} for {source} via annunimas-cli onboarding readiness"),
+        &format!("{label} for {source} via arda-cli onboarding readiness"),
     ) {
         Ok(output) if output.status.success() => output,
         Ok(primary_output) => {
-            let primary_stdout = String::from_utf8_lossy(&primary_output.stdout);
-            let primary_stderr = String::from_utf8_lossy(&primary_output.stderr);
-            eprintln!(
-                "Rust setup readiness producer failed; falling back to Python. stdout={} stderr={}",
-                primary_stdout.trim(),
-                primary_stderr.trim()
-            );
-            let mut fallback = Command::new("python3");
-            fallback
-                .arg("scripts/audit/setup_console_audit.py")
-                .arg("--root")
-                .arg(annunimas_root)
-                .arg("--out-dir")
-                .arg(out_dir)
-                .arg("--state-path")
-                .arg(state_path)
-                .current_dir(annunimas_root);
-            run_bounded_command(
-                fallback,
-                Duration::from_secs(45),
-                &format!("{label} for {source} via setup_console_audit.py fallback"),
-            )?
+            let stdout = String::from_utf8_lossy(&primary_output.stdout);
+            let stderr = String::from_utf8_lossy(&primary_output.stderr);
+            return Err(format!(
+                "{label} failed for {source}: {}",
+                if stderr.trim().is_empty() {
+                    stdout.trim()
+                } else {
+                    stderr.trim()
+                }
+            ));
         }
         Err(primary_error) => {
-            eprintln!(
-                "Rust setup readiness producer errored; falling back to Python: {primary_error}"
-            );
-            let mut fallback = Command::new("python3");
-            fallback
-                .arg("scripts/audit/setup_console_audit.py")
-                .arg("--root")
-                .arg(annunimas_root)
-                .arg("--out-dir")
-                .arg(out_dir)
-                .arg("--state-path")
-                .arg(state_path)
-                .current_dir(annunimas_root);
-            run_bounded_command(
-                fallback,
-                Duration::from_secs(45),
-                &format!("{label} for {source} via setup_console_audit.py fallback"),
-            )?
+            return Err(format!(
+                "{label} errored for {source}: {primary_error}"
+            ));
         }
     };
 
@@ -895,7 +840,7 @@ fn run_setup_console_audit_receipt(
         .unwrap_or_else(|| format!("{out_dir}/setup_console_readiness_receipt.json"));
     let result_path =
         json_string_field(&summary, "state").unwrap_or_else(|| state_path.to_string());
-    let state_json = fs::read_to_string(Path::new(annunimas_root).join(&result_path))
+    let state_json = fs::read_to_string(Path::new(arda_root).join(&result_path))
         .ok()
         .and_then(|content| serde_json::from_str::<serde_json::Value>(&content).ok())
         .unwrap_or_else(|| serde_json::Value::Null);
@@ -1026,14 +971,14 @@ fn run_repeated_audit_preview(
     command
         .arg("scripts/audit/repeated_audit.py")
         .arg("--root")
-        .arg(&annunimas_root)
+        .arg(&arda_root)
         .arg("--out")
         .arg(out_dir)
         .arg("--state-path")
         .arg(state_path)
         .arg("--run-id")
         .arg("arda-hud-preview-last")
-        .current_dir(&annunimas_root);
+        .current_dir(&arda_root);
     let output = run_bounded_command(
         command,
         Duration::from_secs(120),
@@ -1055,7 +1000,7 @@ fn run_repeated_audit_preview(
 
     let cli_summary = serde_json::from_str::<serde_json::Value>(&stdout)
         .unwrap_or_else(|_| serde_json::Value::Null);
-    let state_json = fs::read_to_string(Path::new(&annunimas_root).join(state_path))
+    let state_json = fs::read_to_string(Path::new(&arda_root).join(state_path))
         .ok()
         .and_then(|content| serde_json::from_str::<serde_json::Value>(&content).ok())
         .unwrap_or_else(|| serde_json::Value::Null);
@@ -1088,8 +1033,8 @@ fn run_repeated_audit_preview(
     ))
 }
 
-fn annunimas_cli_command(root: &str, args: &[&str]) -> Command {
-    let build_root = Path::new(root).join(".cache").join("annunimas-build");
+fn arda_cli_command(root: &str, args: &[&str]) -> Command {
+    let build_root = Path::new(root).join(".cache").join("arda-build");
     let target_dir = build_root.join("target");
     let tmp_dir = build_root.join("tmp");
     let _ = fs::create_dir_all(&target_dir);
@@ -1099,24 +1044,24 @@ fn annunimas_cli_command(root: &str, args: &[&str]) -> Command {
     command
         .arg("run")
         .arg("-p")
-        .arg("annunimas-cli")
+        .arg("arda-cli")
         .arg("--")
         .args(args)
-        .env("ANNUNIMAS_ROOT", root)
-        .env("ANNUNIMAS_BUILD_CACHE_ROOT", build_root.as_os_str())
+        .env("ARDA_ROOT", root)
+        .env("ARDA_BUILD_CACHE_ROOT", build_root.as_os_str())
         .env("CARGO_TARGET_DIR", target_dir.as_os_str())
         .env("TMPDIR", tmp_dir.as_os_str())
         .current_dir(root);
     command
 }
 
-fn run_annunimas_cli(
+fn run_arda_cli(
     root: &str,
     args: &[&str],
     timeout: Duration,
     label: &str,
 ) -> Result<Output, String> {
-    let command = annunimas_cli_command(root, args);
+    let command = arda_cli_command(root, args);
     let output = run_bounded_command(command, timeout, label)?;
     if output.status.success() {
         return Ok(output);
@@ -1182,13 +1127,13 @@ fn run_charon_provider_intelligence_refresh(
         ));
     }
 
-    let annunimas_root = resolve_ardas_root();
+    let arda_root = resolve_ardas_root();
     let state_path = "core/state/provider_intelligence.json";
     let mut command = Command::new("python3");
     command
         .arg("scripts/refresh_provider_intelligence.py")
-        .current_dir(&annunimas_root)
-        .env("ANNUNIMAS_ROOT", &annunimas_root);
+        .current_dir(&arda_root)
+        .env("ARDA_ROOT", &arda_root);
     let output = run_bounded_command(
         command,
         Duration::from_secs(90),
@@ -1208,7 +1153,7 @@ fn run_charon_provider_intelligence_refresh(
         ));
     }
 
-    let state_json = fs::read_to_string(Path::new(&annunimas_root).join(state_path))
+    let state_json = fs::read_to_string(Path::new(&arda_root).join(state_path))
         .map_err(|error| format!("failed to read CHARON provider intelligence state: {error}"))
         .and_then(|content| {
             serde_json::from_str::<serde_json::Value>(&content).map_err(|error| {
@@ -1236,11 +1181,11 @@ fn run_athena_knowledge_ingestion(
         ));
     }
 
-    let annunimas_root = resolve_ardas_root();
+    let arda_root = resolve_ardas_root();
     let receipt_path = "core/state/knowledge_triage_registry.jsonl";
     let result_path = "data/athena/human_ingestion_results.jsonl";
-    run_annunimas_cli(
-        &annunimas_root,
+    run_arda_cli(
+        &arda_root,
         &[
             "athena",
             "human-scan",
@@ -1258,7 +1203,7 @@ fn run_athena_knowledge_ingestion(
     )?;
 
     let scanned_total = count_valid_jsonl_records(
-        &Path::new(&annunimas_root).join(result_path),
+        &Path::new(&arda_root).join(result_path),
         "ATHENA knowledge ingestion result",
     )?;
     let state_json = serde_json::json!({
@@ -1286,28 +1231,28 @@ fn run_athena_digest_refresh(
         ));
     }
 
-    let annunimas_root = resolve_ardas_root();
+    let arda_root = resolve_ardas_root();
     let receipt_path = "core/state/athena_runtime.json";
     let result_path = "data/athena/digest.jsonl";
-    run_annunimas_cli(
-        &annunimas_root,
+    run_arda_cli(
+        &arda_root,
         &["athena", "digest", "--limit", "25"],
         Duration::from_secs(90),
         &format!("ATHENA digest refresh for {source}"),
     )?;
-    let _ = run_annunimas_cli(
-        &annunimas_root,
+    let _ = run_arda_cli(
+        &arda_root,
         &["export", "athena-digest-pipeline"],
         Duration::from_secs(90),
         "ATHENA digest pipeline projection",
     );
 
-    let state_json = fs::read_to_string(Path::new(&annunimas_root).join(receipt_path))
+    let state_json = fs::read_to_string(Path::new(&arda_root).join(receipt_path))
         .ok()
         .and_then(|content| serde_json::from_str::<serde_json::Value>(&content).ok())
         .unwrap_or_else(|| serde_json::json!({ "generated_at_utc": unix_timestamp_fallback() }));
     let entries_total = count_valid_jsonl_records(
-        &Path::new(&annunimas_root).join(result_path),
+        &Path::new(&arda_root).join(result_path),
         "ATHENA digest result",
     )?;
 
@@ -1330,10 +1275,10 @@ fn run_athena_policy_readiness_preview(
         ));
     }
 
-    let annunimas_root = resolve_ardas_root();
+    let arda_root = resolve_ardas_root();
     let receipt_path = "data/athena/policy_readiness.jsonl";
-    let output = run_annunimas_cli(
-        &annunimas_root,
+    let output = run_arda_cli(
+        &arda_root,
         &["athena", "policy-readiness", "--limit", "25"],
         Duration::from_secs(90),
         &format!("ATHENA policy readiness preview for {source}"),
@@ -1345,7 +1290,7 @@ fn run_athena_policy_readiness_preview(
     })?;
     let reviewed_total = count_json_array_records(&preview_json);
     let _receipt_records = count_valid_jsonl_records(
-        &Path::new(&annunimas_root).join(receipt_path),
+        &Path::new(&arda_root).join(receipt_path),
         "ATHENA policy readiness receipt",
     )?;
     let state_json = serde_json::json!({
@@ -1364,8 +1309,8 @@ fn run_athena_policy_readiness_preview(
 
 #[tauri::command]
 fn reveal_source_path(app: AppHandle, source_path: String) -> Result<SourceRevealResult, String> {
-    let annunimas_root = resolve_ardas_root();
-    let resolved = resolve_scoped_source_path(&annunimas_root, &source_path)?;
+    let arda_root = resolve_ardas_root();
+    let resolved = resolve_scoped_source_path(&arda_root, &source_path)?;
     app.opener()
         .reveal_item_in_dir(&resolved)
         .map_err(|error| format!("failed to reveal source path: {error}"))?;
@@ -1381,8 +1326,8 @@ fn reveal_source_path(app: AppHandle, source_path: String) -> Result<SourceRevea
 
 #[tauri::command]
 fn open_source_path(app: AppHandle, source_path: String) -> Result<SourceRevealResult, String> {
-    let annunimas_root = resolve_ardas_root();
-    let resolved = resolve_scoped_source_path(&annunimas_root, &source_path)?;
+    let arda_root = resolve_ardas_root();
+    let resolved = resolve_scoped_source_path(&arda_root, &source_path)?;
     let resolved_path = resolved.to_string_lossy().to_string();
     app.opener()
         .open_path(resolved_path.clone(), None::<&str>)
@@ -1398,8 +1343,8 @@ fn open_source_path(app: AppHandle, source_path: String) -> Result<SourceRevealR
 
 #[tauri::command]
 fn read_source_image_preview(source_path: String) -> Result<SourceImagePreviewResult, String> {
-    let annunimas_root = resolve_ardas_root();
-    let resolved = resolve_scoped_source_path(&annunimas_root, &source_path)?;
+    let arda_root = resolve_ardas_root();
+    let resolved = resolve_scoped_source_path(&arda_root, &source_path)?;
     let mime_type = image_mime_for_path(&resolved)
         .ok_or_else(|| "Source path is not a supported preview image".to_string())?;
     let metadata = fs::metadata(&resolved)
@@ -1428,8 +1373,8 @@ fn read_source_image_preview(source_path: String) -> Result<SourceImagePreviewRe
 
 #[tauri::command]
 fn read_source_video_preview(source_path: String) -> Result<SourceVideoPreviewResult, String> {
-    let annunimas_root = resolve_ardas_root();
-    let resolved = resolve_scoped_source_path(&annunimas_root, &source_path)?;
+    let arda_root = resolve_ardas_root();
+    let resolved = resolve_scoped_source_path(&arda_root, &source_path)?;
     let mime_type = video_mime_for_path(&resolved)
         .ok_or_else(|| "Source path is not a supported preview video".to_string())?;
     let metadata = fs::metadata(&resolved)
@@ -1458,8 +1403,8 @@ fn read_source_video_preview(source_path: String) -> Result<SourceVideoPreviewRe
 
 #[tauri::command]
 fn read_source_pdf_preview(source_path: String) -> Result<SourcePdfPreviewResult, String> {
-    let annunimas_root = resolve_ardas_root();
-    let resolved = resolve_scoped_source_path(&annunimas_root, &source_path)?;
+    let arda_root = resolve_ardas_root();
+    let resolved = resolve_scoped_source_path(&arda_root, &source_path)?;
     let mime_type = pdf_mime_for_path(&resolved)
         .ok_or_else(|| "Source path is not a supported preview PDF".to_string())?;
     let metadata = fs::metadata(&resolved)
@@ -1915,7 +1860,7 @@ fn approve_human_augmentation_action(
 ) -> FileReadResult {
     let build_root = Path::new(&numenor_path)
         .join(".cache")
-        .join("annunimas-build");
+        .join("arda-build");
     let target_dir = build_root.join("target");
     let tmp_dir = build_root.join("tmp");
     let _ = fs::create_dir_all(&target_dir);
@@ -1925,13 +1870,13 @@ fn approve_human_augmentation_action(
     command
         .arg("run")
         .arg("-p")
-        .arg("annunimas-cli")
+        .arg("arda-cli")
         .arg("--")
         .arg("control")
         .arg("approve-human-augmentation")
         .arg(&decision_class)
         .current_dir(&numenor_path)
-        .env("ANNUNIMAS_BUILD_CACHE_ROOT", build_root.as_os_str())
+        .env("ARDA_BUILD_CACHE_ROOT", build_root.as_os_str())
         .env("CARGO_TARGET_DIR", target_dir.as_os_str())
         .env("TMPDIR", tmp_dir.as_os_str());
 
@@ -2017,7 +1962,7 @@ fn record_ceo_council_session_action(
 ) -> FileReadResult {
     let build_root = Path::new(&numenor_path)
         .join(".cache")
-        .join("annunimas-build");
+        .join("arda-build");
     let target_dir = build_root.join("target");
     let tmp_dir = build_root.join("tmp");
     let _ = fs::create_dir_all(&target_dir);
@@ -2027,13 +1972,13 @@ fn record_ceo_council_session_action(
     command
         .arg("run")
         .arg("-p")
-        .arg("annunimas-cli")
+        .arg("arda-cli")
         .arg("--")
         .arg("control")
         .arg("record-ceo-council-session")
         .arg(&objective)
         .current_dir(&numenor_path)
-        .env("ANNUNIMAS_BUILD_CACHE_ROOT", build_root.as_os_str())
+        .env("ARDA_BUILD_CACHE_ROOT", build_root.as_os_str())
         .env("CARGO_TARGET_DIR", target_dir.as_os_str())
         .env("TMPDIR", tmp_dir.as_os_str());
 
@@ -2630,10 +2575,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             read_file,
-            read_yaml_file,
             get_numenor_path,
-            get_voice_root,
-            get_system_info,
             run_chronos_provider_checks,
             run_charon_provider_intelligence_refresh,
             run_queue_cleanup_preview,

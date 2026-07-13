@@ -89,11 +89,11 @@ export function getWorkstationManifestByZoneId(
       presentation_modes: ['in_scene', 'native_window'],
     }
   }
-  if (zoneId === 'hermes_dashboard') {
+  if (zoneId === 'hermes_runtime') {
     return {
       id: 'hermes_dashboard_workstation',
       title: 'Hermes Dashboard',
-      source_zone_id: 'hermes_dashboard',
+      source_zone_id: 'hermes_runtime',
       entry_anchor_id: 'hermes_dashboard_entry',
       module_ids: ['hermes_dashboard', 'operations_and_packages'],
       presentation_modes: ['in_scene', 'native_window'],
@@ -123,7 +123,7 @@ export function getWorkstationManifestById(
     return {
       id: 'hermes_dashboard_workstation',
       title: 'Hermes Dashboard',
-      source_zone_id: 'hermes_dashboard',
+      source_zone_id: 'hermes_runtime',
       entry_anchor_id: 'hermes_dashboard_entry',
       module_ids: ['hermes_dashboard', 'operations_and_packages'],
       presentation_modes: ['in_scene', 'native_window'],

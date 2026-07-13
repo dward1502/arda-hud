@@ -75,7 +75,7 @@ export async function loadFromUrl(url: string, componentType?: string): Promise<
 export function createPolledSource(
   sourceFn: () => Promise<ParsedData>,
   intervalMs: number
-): { start: () => void; stop: () => void; onUpdate: (data: ParsedData) => void } {
+): { start: () => void; stop: () => void; onUpdate: (fn: (data: ParsedData) => void) => void } {
   let intervalId: ReturnType<typeof setInterval> | null = null
   const listeners: ((data: ParsedData) => void)[] = []
   

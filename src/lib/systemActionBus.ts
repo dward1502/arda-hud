@@ -2,6 +2,7 @@
 import { postAction } from './weathertop'
 import { safeTauriInvoke } from './tauriGuard'
 import { parseJsonOrNull } from './jsonParse'
+import { localStorageOrNull } from './settingsLayout'
 import type { AvatarMood, AvatarPersona } from './avatarPersona'
 
 export type SystemActionId =
@@ -401,20 +402,24 @@ const SYSTEM_ACTION_DESCRIPTORS: SystemActionDescriptor[] = [
 ]
 
 function readPersistedExecutionLedger(): Partial<Record<SystemActionId, PersistedSystemActionExecution>> {
-  if (typeof window === 'undefined') return {}
+  const storage = localStorageOrNull()
+  if (!storage) return {}
   try {
-    const raw = window.localStorage.getItem(ACTION_EXECUTION_LEDGER_KEY)
+    const raw = storage.getItem(ACTION_EXECUTION_LEDGER_KEY)
     if (!raw) return {}
     const parsed = parseJsonOrNull<unknown>(raw)
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
-    return parsed as Partial<Record<SystemActionId, PersistedSystemActionExecution>>
+    return Object.fromEntries(
+      Object.entries(parsed).filter((entry): entry is [string, unknown] => typeof entry[0] === 'string'),
+    ) as Partial<Record<SystemActionId, PersistedSystemActionExecution>>
   } catch {
     return {}
   }
 }
 
 function writePersistedExecution(event: SystemActionExecutionEvent): void {
-  if (typeof window === 'undefined') return
+  const storage = localStorageOrNull()
+  if (!storage) return
   try {
     const ledger = readPersistedExecutionLedger()
     ledger[event.action] = {
@@ -428,9 +433,9 @@ function writePersistedExecution(event: SystemActionExecutionEvent): void {
       resultPath: asString(resultRecord(event.result)?.resultPath),
       receiptPath: asString(resultRecord(event.result)?.receiptPath),
     }
-    window.localStorage.setItem(ACTION_EXECUTION_LEDGER_KEY, JSON.stringify(ledger))
+    storage.setItem(ACTION_EXECUTION_LEDGER_KEY, JSON.stringify(ledger))
   } catch {
-    // Keep action execution non-blocking if localStorage is unavailable or full.
+    // Keep action execution non-blocking if storage is unavailable or full.
   }
 }
 

@@ -9,6 +9,8 @@ export type HermesRuntimeHealth = {
   readonly sessionDirectory: string | null;
   readonly spotsCount: number;
   readonly spotsActive: number;
+  readonly url: string | null;
+  readonly port: number | null;
   readonly probes: Readonly<{
     readonly port: boolean;
     readonly identity: boolean;
@@ -25,7 +27,7 @@ export type LaunchHermesRuntimeResult = {
   readonly port: number | null;
   readonly identity: string | null;
   readonly spotCount: number;
-  readonly source: string | null;
+  readonly source?: string | null;
   readonly failure?: string | null;
 };
 
@@ -39,6 +41,8 @@ class OperatorStore {
     sessionDirectory: null,
     spotsCount: 0,
     spotsActive: 0,
+    url: null,
+    port: null,
     probes: {
       port: false,
       identity: false,
@@ -79,6 +83,8 @@ class OperatorStore {
       sessionDirectory: null,
       spotsCount: 0,
       spotsActive: 0,
+      url: null,
+      port: null,
       probes: {
         port: false,
         identity: false,

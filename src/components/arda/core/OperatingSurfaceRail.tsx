@@ -1,6 +1,32 @@
 // sigil: REPAIR
 import type { ReactNode } from 'react'
 
+interface SystemStatusMessageProps {
+  bundleError?: string | null
+  charonLiveError?: string | null
+  bundleLoading?: boolean
+}
+
+function SystemStatusMessage({
+  bundleError,
+  charonLiveError,
+  bundleLoading,
+}: SystemStatusMessageProps): ReactNode {
+  if (bundleLoading) {
+    return <span className="system-status-message">Loading core-state bundle...</span>
+  }
+
+  if (charonLiveError) {
+    return <span className="system-status-message system-status-message--warning">Charon live: {charonLiveError}</span>
+  }
+
+  if (bundleError) {
+    return <span className="system-status-message system-status-message--warning">Core bundle: {bundleError}</span>
+  }
+
+  return null
+}
+
 interface OperatingSurfaceRailItem {
   lane: string
   subtitle: string
@@ -38,6 +64,9 @@ interface OperatingSurfaceRailProps {
     lastEventIso?: string
     status?: string
   }
+  bundleError?: string | null
+  charonLiveError?: string | null
+  bundleLoading?: boolean
 }
 
 export default function OperatingSurfaceRail({
@@ -50,6 +79,9 @@ export default function OperatingSurfaceRail({
   healthReport,
   liveRuntimeRailStatus,
   liveRuntime,
+  bundleError,
+  charonLiveError,
+  bundleLoading,
 }: OperatingSurfaceRailProps) {
   return (
     <nav className="operating-surface-rail" aria-label="ARDA operating surface navigation">
@@ -59,6 +91,11 @@ export default function OperatingSurfaceRail({
         <span title={nowReport?.current ?? 'Waiting for core-state bundle.'}>
           {nowReport?.current ?? 'Waiting for core-state bundle.'}
         </span>
+        <SystemStatusMessage
+          bundleError={bundleError}
+          charonLiveError={charonLiveError}
+          bundleLoading={bundleLoading}
+        />
       </div>
       <div className="operating-surface-rail__attention" aria-label="Current operator attention">
         <span>Work: {workReport?.status ?? 'loading'}</span>

@@ -217,7 +217,7 @@ function transformToMetric(data: unknown): MetricPayload {
       items.push({
         id: String(obj.id || Math.random().toString(36).slice(2)),
         label: String(obj.label || obj.name || 'Metric'),
-        value: obj.value ?? obj.count ?? obj.total ?? 0,
+        value: Number(obj.value ?? obj.count ?? obj.total ?? 0),
         trend: obj.trend as 'up' | 'down' | 'stable' | undefined,
         trendValue: obj.trendValue ? Number(obj.trendValue) : undefined,
         unit: obj.unit ? String(obj.unit) : undefined,

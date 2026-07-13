@@ -146,7 +146,7 @@ describe('boardroom slot settings', () => {
 
     const result = await saveBoardroomSlotSettings('/arda', {
       ...DEFAULT_BOARDROOM_SCENE_SLOT_ASSIGNMENTS,
-      view_desk_aux: 'hermes_dashboard',
+      view_desk_aux: 'hermes_runtime',
     })
 
     expect(result.success).toBe(true)
@@ -154,7 +154,7 @@ describe('boardroom slot settings', () => {
     const [rootPath, relativePath, content] = mockedWriteScopedFile.mock.calls[0]
     expect(rootPath).toBe('/arda')
     expect(relativePath).toBe(ARDA_BOARDROOM_SLOT_SETTINGS_RELATIVE_PATH)
-    expect(JSON.parse(content).assignments.find((assignment: { slot_id: string }) => assignment.slot_id === 'view_desk_aux').source_zone_id).toBe('hermes_dashboard')
+    expect(JSON.parse(content).assignments.find((assignment: { slot_id: string }) => assignment.slot_id === 'view_desk_aux').source_zone_id).toBe('hermes_runtime')
   })
 
   it('updates and saves a surface layout without dropping the slot contract document', async () => {

@@ -3,6 +3,7 @@ src-tauri/target/
 src-tauri/WEBVIEW/
 dist/
 dist_build/
+tmp/
 *.local
 *.log
 *.tgz

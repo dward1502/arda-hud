@@ -110,6 +110,22 @@ import type { FleetViewModel } from './scene/workstations/viewModels'
 import { getCommandConsoleSurface, getCeoCouncilRuntime, getTaskLifecycleRuntime } from "./lib/reviewGateDerivation"
 import { getKnowledgeMap, getOperatingSurfaceReports } from "./lib/operatingSurfaceDerivation"
 import { sectionToPanelLayout, formatProviderLabel, formatSectionStatus, formatPanelStatus, titleForSectionOrPanel, asModuleId, localStorageOrNull, MODULE_STORAGE_KEY, readStoredModuleOrder } from './lib/settingsLayout'
+import { sortedEntries } from './lib/orderedProjection'
+import {
+  isDerivedRecord,
+  provenanceTag,
+  statusTone,
+  sourceCoverageForPanel,
+  sourceCoverageForSections,
+  getFloatingWorkstationCenteredLayout,
+  getFloatingWorkstationTileLayout,
+} from './lib/bundleDerivation'
+import { FLOATING_WORKSTATION_BASE_Z_INDEX } from './utils/constants'
+import {
+  buildWorkstationModuleRole,
+  WORKSTATION_FOCUSED_ZONES,
+} from './components/arda/modules/fleet/focusedWorkstationModuleHelpers'
+import { openHermesRuntimeWindow, ensureHermesRuntimeSpots, describeHermesRuntimeLaunch } from './lib/hermesDashboardLauncher'
 const THEMES: ThemeOption[] = [
   { id: 'cyberpunk', label: 'Cyberpunk' },
   { id: 'gibson2', label: 'Gibson 2.0' },
@@ -148,163 +164,6 @@ interface FloatingWorkstationState {
   height: number
   zIndex: number
 }
-
-const FLOATING_WORKSTATION_BASE_Z_INDEX = 320
-const FLOATING_WORKSTATION_MARGIN = 28
-const FLOATING_WORKSTATION_TILE_GAP = 18
-
-function clampFloatingWorkstationValue(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(value, max))
-}
-
-function getFloatingWorkstationViewport() {
-  if (typeof window === 'undefined') {
-    return { width: 1440, height: 900 }
-  }
-  return {
-    width: window.innerWidth,
-    height: window.innerHeight,
-  }
-}
-
-function getFloatingWorkstationTileLayout(index: number, total: number) {
-  const viewport = getFloatingWorkstationViewport()
-  const safeTotal = Math.max(1, total)
-  const margin = FLOATING_WORKSTATION_MARGIN
-  const gap = FLOATING_WORKSTATION_TILE_GAP
-  const availableWidth = Math.max(360, viewport.width - margin * 2)
-  const availableHeight = Math.max(280, viewport.height - margin * 2)
-
-  if (safeTotal === 1) {
-    const width = Math.min(940, availableWidth)
-    const height = Math.min(680, availableHeight)
-    return {
-      x: Math.round(margin + (availableWidth - width) / 2),
-      y: Math.round(margin + Math.max(0, (availableHeight - height) * 0.28)),
-      width,
-      height,
-    }
-  }
-
-  const columns = safeTotal <= 4 ? 2 : Math.min(3, Math.ceil(Math.sqrt(safeTotal)))
-  const rows = Math.ceil(safeTotal / columns)
-  const tileWidth = Math.floor((availableWidth - gap * (columns - 1)) / columns)
-  const tileHeight = Math.floor((availableHeight - gap * (rows - 1)) / rows)
-  const row = Math.floor(index / columns)
-  const column = index % columns
-  const rowItemCount = Math.min(columns, safeTotal - row * columns)
-  const rowWidth = rowItemCount * tileWidth + Math.max(0, rowItemCount - 1) * gap
-  const rowOffset = Math.max(0, (availableWidth - rowWidth) / 2)
-
-  return {
-    x: Math.round(margin + rowOffset + column * (tileWidth + gap)),
-    y: Math.round(margin + row * (tileHeight + gap)),
-    width: clampFloatingWorkstationValue(tileWidth, 320, availableWidth),
-    height: clampFloatingWorkstationValue(tileHeight, 240, availableHeight),
-  }
-}
-
-function getFloatingWorkstationCenteredLayout() {
-  const viewport = getFloatingWorkstationViewport()
-  const margin = FLOATING_WORKSTATION_MARGIN
-  const availableWidth = Math.max(360, viewport.width - margin * 2)
-  const availableHeight = Math.max(280, viewport.height - margin * 2)
-  const width = Math.min(940, availableWidth)
-  const height = Math.min(680, availableHeight)
-
-  return {
-    x: Math.round(margin + Math.max(0, (availableWidth - width) / 2)),
-    y: Math.round(margin + Math.max(0, (availableHeight - height) / 2)),
-    width,
-    height,
-  }
-}
-const BOARDROOM_MONITOR_OPTIONS = [
-  { id: 'now_command', label: 'Now' },
-  { id: 'planning_and_queue', label: 'Work' },
-  { id: 'decisions', label: 'Decisions' },
-  { id: 'knowledge_and_reasoning', label: 'Knowledge' },
-  { id: 'systems_health', label: 'Health' },
-  { id: 'business_ops', label: 'Business' },
-  { id: 'evidence_trust', label: 'Evidence' },
-  { id: 'settings', label: 'Settings' },
-  { id: 'governance_guardhouse', label: 'Guardhouse' },
-  { id: 'routing_and_comms', label: 'Routing' },
-  { id: 'lifecycle_execution_economics', label: 'Lifecycle' },
-  { id: 'personal_growth', label: 'Personal' },
-  { id: 'memory_and_continuity', label: 'Memory' },
-  { id: 'human_realm', label: 'Human Realm' },
-  { id: 'sovereign_world', label: 'Sovereign World' },
-  { id: 'service_factory_ai', label: 'Factory AI' },
-  { id: 'service_warp_dev', label: 'Warp' },
-  { id: 'service_vast_ai_os', label: 'VAST AI OS' },
-  { id: 'service_beelink_grafana', label: 'Beelink Grafana' },
-  { id: 'service_beelink_openwebui', label: 'Beelink Open WebUI' },
-  { id: 'media_library', label: 'Media Library' },
-  { id: 'agent_remote_session', label: 'Agent Remote Session' },
-] as const
-
-
-
-
-
-
-export type WorkstationModuleRole = 'default' | 'focused'
-
-export const WORKSTATION_FOCUSED_ZONES = new Set([
-  'systems_health',
-  'routing_health',
-  'sovereign_world',
-])
-
-export function buildWorkstationModuleRole(zoneId: string | null): WorkstationModuleRole {
-  if (!zoneId) return 'default'
-  return WORKSTATION_FOCUSED_ZONES.has(zoneId) ? 'focused' : 'default'
-}
-
-function isDerivedRecord(record: JsonRecord | null): boolean {
-  return typeof record?.authority === 'string' && record.authority.startsWith('arda_derived')
-}
-
-function provenanceTag(record: JsonRecord | null, label: string): string {
-  if (!record) return `${label}: missing`
-  return `${label}: ${isDerivedRecord(record) ? 'Derived' : 'Projected'}`
-}
-
-function statusTone(status: string): 'gold' | 'cyan' | 'ember' | 'mint' | 'violet' {
-  const normalized = status.toLowerCase()
-  if (normalized.includes('ready') || normalized.includes('healthy') || normalized.includes('online')) return 'mint'
-  if (normalized.includes('attention') || normalized.includes('degraded')) return 'ember'
-  if (normalized.includes('offline') || normalized.includes('lock')) return 'violet'
-  return 'cyan'
-}
-
-
-
-function sourceCoverageForSections(sections: ArdaSection[]): SourceCoverageBadgeState | undefined {
-  if (sections.length === 0) return undefined
-
-  const missingCount = sections.reduce((count, section) => count + (section.missing_projections?.length ?? 0), 0)
-  if (missingCount > 0) {
-    return { status: 'partial', label: 'source map partial', missingCount }
-  }
-
-  return { status: 'backed', label: 'source map backed', missingCount: 0 }
-}
-
-function sourceCoverageForPanel(sections: ArdaSection[], panelId: ModuleId): SourceCoverageBadgeState | undefined {
-  const mappedSections = sections.filter((section) => section.arda_panels.includes(panelId))
-  if (mappedSections.length === 0) return { status: 'unmapped', label: 'source map unmapped', missingCount: 0 }
-  return sourceCoverageForSections(mappedSections)
-}
-
-
-
-
-
-
-
-
 
 function FleetFocusedWorkstationView({ fleetViewModel }: { fleetViewModel: FleetViewModel | null }) {
   if (!fleetViewModel) {
@@ -501,9 +360,10 @@ export default function App() {
         id: manifest.source_zone_id,
         label: manifest.title.replace(/\s+Workstation$/, ''),
       }))
-    const fallbackOptions = BOARDROOM_MONITOR_OPTIONS.filter((option) => (
-      !manifestOptions.some((manifestOption) => manifestOption.id === option.id)
-    ))
+    const fallbackOptions = boardroomMonitors.map((sectionId) => ({
+      id: sectionId,
+      label: sectionId.replace(/[-_]/g, ' '),
+    })).filter((option) => !manifestOptions.some((manifestOption) => manifestOption.id === option.id))
     return [
       { id: '', label: 'Placeholder' },
       ...manifestOptions,
@@ -683,18 +543,23 @@ export default function App() {
   const routableProviders = fleetViewModel?.providers ?? []
   const runtimeDrift = useMemo(() => (bundle ? getRuntimeDrift(bundle) : { totalNodes: 0, driftedNodes: 0, items: [] }), [bundle])
   const mostConstrainedLane = useMemo(() => {
-    const flattened = laneHeadroom.flatMap((provider) =>
-      Object.entries(provider.laneHeadroom).map(([lane, headroom]) => ({
-        providerId: provider.providerId,
-        lane,
-        headroom,
-        softCap: provider.softCaps[lane] ?? 0,
-      })),
+    const source = Array.isArray(laneHeadroom) ? laneHeadroom : []
+    const flattened = source.flatMap((provider) => {
+      const laneRecord = provider.laneHeadroom ?? {}
+      return Object.keys(laneRecord).sort().map((lane) => {
+        const headroom = laneRecord[lane]
+        return {
+          providerId: provider.providerId,
+          lane,
+          headroom: Number(headroom ?? 0),
+          softCap: Number(provider.softCaps?.[lane] ?? 0),
+        }
+      })
+    })
+    return flattened.sort((a, b) => a.providerId.localeCompare(b.providerId) || a.lane.localeCompare(b.lane)).reduce(
+      (lowest, entry) => (!lowest || entry.headroom < lowest.headroom ? entry : lowest),
+      null as null | { providerId: string; lane: string; headroom: number; softCap: number },
     )
-    return flattened.reduce((lowest, entry) => {
-      if (!lowest || entry.headroom < lowest.headroom) return entry
-      return lowest
-    }, null as null | { providerId: string; lane: string; headroom: number; softCap: number })
   }, [laneHeadroom])
   const hottestProvider = useMemo(() => {
     return routableProviders.reduce((highest, provider) => {
@@ -743,7 +608,7 @@ export default function App() {
       routing: {
         routableProviders: routableProviders.length,
         activeConnections: hottestProvider?.activeConnections ?? 0,
-        constrainedHeadroom: mostConstrainedLane?.headroom ?? null,
+        constrainedHeadroom: typeof mostConstrainedLane?.headroom === 'number' ? mostConstrainedLane.headroom : null,
       },
     }),
     [docs.length, fleetHealth, hottestProvider, mostConstrainedLane, planShelf.plans.length, queueSummary, routableProviders.length, runtimeDrift],
@@ -1752,7 +1617,7 @@ export default function App() {
   const moduleTitles = useMemo(
     () =>
       Object.fromEntries(
-        (Object.entries(moduleRegistry) as Array<[ModuleId, { title: string; node: ReactNode }]>).map(([id, config]) => [id, config.title]),
+        (Object.keys(moduleRegistry) as ModuleId[]).map((id) => [id, moduleRegistry[id].title]),
       ) as Record<ModuleId, string>,
     [moduleRegistry],
   )
@@ -2359,7 +2224,12 @@ export default function App() {
   }
 
   const handleOpenHermesDashboard = () => {
-    spawnFloatingWorkstation('hermes_dashboard')
+    openHermesRuntimeWindow().then((result) => {
+      const message = describeHermesRuntimeLaunch(result)
+      console.info(message)
+    }).catch((error) => {
+      console.error('Failed to open Hermes runtime surface:', error)
+    })
   }
 
   const handleHotspotActivate = (hotspotId: string): boolean => {

@@ -39,7 +39,9 @@ Use it with:
 - Phase 5: complete (5.3 complete)
 - Phase 6: complete
 - Phase 7: complete
-- Phase 8: in progress (runtime parity, App structure, boardroom surface contracts, provenance adoption)
+- Phase 8: complete (runtime parity, App structure, boardroom surface contracts, provenance adoption)
+- Phase 9: complete (boardroom surface preview composition, visual bridge, local service refinement)
+- Remaining: native GUI focus-click validation, Blender art polish, richer authoring/embed proof
 
 ## Working Rule
 
@@ -640,7 +642,8 @@ Validation:
 
 Status:
 
-- renderer/model/editor/local-service manifest first pass complete; richer layout authoring and native embed proof pending
+- first pass complete; richer layout authoring, native embed proof, and final
+  visual/Blender refinement remain open
 
 Files:
 
@@ -650,7 +653,6 @@ Files:
 - `src/components/arda/hooks/useBoardroomSlotAssignments.ts`
 - `src/components/arda/modules/SettingsModule.tsx`
 - `src/components/arda/core/types.ts`
-- `src/scene/boardroom/BoardroomSurfacePreview.tsx`
 - `src/scene/boardroom/boardroomSurfacePreviewModel.ts`
 - `src/scene/boardroom/boardroomSurfacePreviewModel.test.ts`
 - `src/App.tsx`
@@ -700,10 +702,12 @@ Validation:
 - `npm run build`: passed
 - Native stable build passed in distrobox `lothlorien` on 2026-06-01.
 - Beelink Grafana is reachable at `http://100.103.125.88:3000`, but returns
-  `X-Frame-Options: deny`, so `embed.allow_inline=true` is not valid for that
-  service without upstream proxy/header changes.
-- Beelink Open WebUI was not reachable at `http://100.103.125.88:8080` during
-  the 2026-06-01 service probe.
+  `302 -> /login` and `X-Frame-Options: deny`, so `embed.allow_inline=true`
+  remains invalid for that service.
+- Beelink Open WebUI is reachable at `http://100.103.125.88:8080` and returns
+  `200 HTML`; focused surfaces now open in native Tauri windows through
+  `boardroomServiceWrapper` / `openWorkstationWindow(...)` with
+  `windowRole: 'workstation'`.
 
 Open follow-on work:
 
@@ -733,7 +737,6 @@ Files:
 - `src/components/arda/modules/QueueProvenancePanel.tsx`
 - `src/components/arda/modules/DataFreshnessBadge.tsx`
 - `src/components/arda/modules/SourceRefreshAffordance.tsx`
-- `src/scene/boardroom/BoardroomSurfacePreview.tsx`
 - `src/scene/boardroom/boardroomSurfacePreviewModel.ts`
 - `src/App.tsx`
 
@@ -1197,85 +1200,28 @@ Validation:
 
 ## Immediate Next Package
 
-The rebuild plan is complete through Phase 7. Phase 8 is the current
-productization track.
+- Rebuild plan complete through Phase 8.
+- Remaining work is limited to visual quality/fidelity, richer authoring flows,
+  optional native embed proof, and Blender-focused production polish.
 
-Recommended follow-on package:
-
-1. run native GUI focus-click validation for Beelink Grafana/Open WebUI
+1. Run native GUI focus-click validation for Beelink Grafana/Open WebUI
    native-window focus after Open WebUI reachability is restored; keep Grafana
-   inline embedding disabled because the service returns `X-Frame-Options: deny`
-2. refine the procedural starter assets in Blender: bevels, proportions, glass
-   panels, trims, and screen surfaces
-   - Performance gate first pass complete: `ARDA_ASSET_PERFORMANCE_BUDGET.md`
-     and `assetPerformanceBudget.ts` define the size budget and current build
-     offenders; the visual Blender refinement and asset optimization remain
-     open.
-   - Runtime visual bridge complete: `boardroomVisualRefinement.ts` separates
-     current monitor/desk glass panes and metallic trim without adding binary
-     payload. Final Blender bevel/proportion/art polish remains open.
-3. re-run native Tauri/WebKit service validation after Beelink service endpoint
-   or proxy policy changes
-   - Post world-terminal-preview/source-export native build validation passed:
-     `npm run tauri:build:stable` inside distrobox `lothlorien` produced
-     `.target-local/cargo-target/release/arda_hud`.
-   - Post Operations/HADES action-contract native build validation passed:
-     `npm run tauri:build:stable` inside distrobox `lothlorien` produced
-     `.target-local/cargo-target/release/arda_hud`.
-   - Post native direct-fetch command prune validation passed:
-     `npm run tauri:build:stable` inside distrobox `lothlorien` produced
-     `.target-local/cargo-target/release/arda_hud`.
-   - Post mixed media/session preview widget validation passed:
-     `npm run tauri:build:stable` inside distrobox `lothlorien` produced
-     `.target-local/cargo-target/release/arda_hud`.
-   - Post focused media/session adapter contract validation passed:
-     `npm run tauri:build:stable` inside distrobox `lothlorien` produced
-     `.target-local/cargo-target/release/arda_hud`.
-   - Post scoped media-library focused viewer validation passed:
-     `npm run tauri:build:stable` inside distrobox `lothlorien` produced
-     `.target-local/cargo-target/release/arda_hud`.
-   - Post scoped native media open action validation passed:
-     `npm run tauri:build:stable` inside distrobox `lothlorien` produced
-     `.target-local/cargo-target/release/arda_hud`.
-   - Post scoped image preview validation passed:
-     focused frontend tests, Vite production build, and the native Tauri image
-     MIME allowlist test passed.
-   - Post scoped video preview validation passed:
-     focused frontend tests, Vite production build, and the native Tauri image
-     and video MIME allowlist tests passed.
-   - Post scoped PDF preview validation passed:
-     focused frontend tests and native Tauri image/video/PDF MIME allowlist
-     tests passed.
-4. extend the slot assignment model to world scene terminals/district surfaces
-   after the world interaction model is ready
-   - First pass complete: world district/terminal surfaces now have
-     `core/state/arda_world_surfaces.json`, runtime parsing, Settings display,
-     and world-click focus routing.
-   - Workflow pass complete: `worldDistrictWorkflows.ts` now resolves
-     district focus targets, safe/gated action summaries, and surface metadata
-     for the world viewport.
-   - Terminal preview pass complete: `WorldTerminalSurfacePreview` now renders
-     terminal-specific status/feed widgets from `surface_layout.preview.widgets`.
-5. continue focused workstation/world terminal action contracts.
-   - First pass complete for Queue, Tools, and Status terminals through
-     `WorldTerminalActionContractPanel`.
-   - Terminal action detail complete for Queue, Tools, and Status terminals:
-     descriptor/status evidence now shows receipt/result paths, schedule,
-     risk, governance gate, and related evidence for each action.
-   - First pass complete for Knowledge/ATHENA through
-     `KnowledgeActionContractPanel`.
-   - First pass complete for Source Details open-source/export-share through
-     `SourceActionContractPanel`.
-   - Scoped native source reveal complete through `reveal_source_path`;
-     external sharing remains gated.
-   - First pass complete for Operations/HADES through
-     `OperationsActionContractPanel`.
-6. keep future filesystem/data expansion on scoped inventory/file helpers,
-   explicit action contracts, or `ArdaBundle`/`core/state` projections; do not
-   reintroduce broad direct-fetch Tauri commands without a current consumer and
-   projection contract
-   - Current prune complete: unused Numenor-era direct-fetch Tauri commands and
-     invoke-handler registrations were removed from active native source.
+   inline embedding disabled because the service returns `X-Frame-Options: deny`.
+2. Refine the procedural starter assets in Blender: bevels, proportions, glass
+   panels, trims, and screen surfaces.
+   - Performance budget is enforced: `ARDA_ASSET_PERFORMANCE_BUDGET.md` plus
+     `assetPerformanceBudget.ts` define size limits; current build offenders are
+     identified, and the runtime import graph already excludes the heaviest desk
+     variants plus oversized AO channels.
+   - Runtime visual bridge is implemented in `boardroomVisualRefinement.ts`;
+     final Blender art polish remains open.
+3. Re-run native Tauri/WebKit service validation after Beelink endpoint or proxy
+   policy changes.
+   - Most recent native pass: `npm run tauri:build:stable` in distrobox
+     `lothlorien` produced `.target-local/cargo-target/release/arda_hud`.
+4. Optional follow-on proof tasks once the above is stable:
+   - richer boardroom surface layout authoring/editor surface
+   - confirm native embed behavior for production artifacts
 
 
 ## Appendix B: Data Surface Map (Integrated 2026-05-21)
@@ -1447,8 +1393,12 @@ Use this for provider/model connection visuals. `operator_runtime_status.json` i
    - Next refinement: render `surface_layout.preview.widgets` inside monitor and
      desk previews, then add Settings controls for editing that composition.
    - Local-service refinement: add Beelink Grafana and Open WebUI surface
-     manifests with `embed.allow_inline=false` until Tauri/WebKit embed policy
-     is proven.
+     manifests with `embed.allow_inline=false`; Grafana returns
+     `X-Frame-Options: deny`, while Open WebUI is now reachable.
+   - `App.tsx` now routes external service workstations through
+     `boardroomServiceWrapper` / `openWorkstationWindow(...)` with
+     `windowRole: 'workstation'`, so focused surfaces open in native Tauri
+     windows rather than inline embeds.
 
 1. Expand knowledge visuals: completed for the first-pass data surface.
    - `KnowledgeMapPanel` now exposes tabs for Registry, Digest, Deep Graph, and Policy Readiness.
@@ -1467,6 +1417,50 @@ Use this for provider/model connection visuals. `operator_runtime_status.json` i
    - High-traffic mapped panels now also render the same header badge: `operations_and_packages`, `governance_controls`, `human_realm`, and `planning`.
    - Lower-traffic workstation modules now render coverage badges as well: `executive_overview`, `personal_growth`, and `business` (currently displayed as `unmapped` until the source map assigns it to a section).
    - Next refinement: either add a stable source-map section assignment for `business`, or extend badge coverage to any newly promoted/reserved workstation modules once their panel ids become stable.
+
+## Phase 9: Boardroom Surface Polish And Local Service Proof
+
+### 9.1 Surface Preview Composition And Editor Surface
+
+Status:
+
+- complete
+
+Files:
+
+- `src/scene/boardroom/boardroomVisualRefinement.ts`
+- `src/scene/boardroom/boardroomVisualRefinement.test.ts`
+- `src/lib/boardroomSlotSettings.ts`
+- `src/lib/boardroomSlotSettings.test.ts`
+
+Outcome:
+
+- `surface_layout` now carries adapter type, preview mode, preview widgets,
+  focus mode, embed URL, and inline policy per monitor/desk slot.
+- Settings now exposes the current `surface_layout` contract for every boardroom
+  slot.
+- Runtime visual bridge is implemented in `boardroomVisualRefinement.ts`:
+  screen trims, glass panels, proportions, and preview widget mapping are
+  derivable from boardroom spatial zones.
+- Performance budget is implemented in `src/scene/systems/assetPerformanceBudget.ts`
+  with thresholds, size limits, and offender detection.
+- Local-service refinement is in place for Beelink Grafana and Open WebUI
+  surface manifests with `embed.allow_inline=false`.
+- Grafana inline embedding remains disabled because the service returns
+  `X-Frame-Options: deny`.
+
+### 9.2 Remaining Visual And Authoring Work
+
+- Blender art polish: bevels, proportions, glass panels, trims, and screen
+  surfaces.
+- Richer authoring flow: editor surface for composing
+  `surface_layout.preview.widgets`.
+- Optional native embed proof after endpoint/proxy policy changes allow inline
+  embedding for production artifacts.
+- Native GUI focus-click validation for Beelink Grafana/Open WebUI native-window
+  focus after Open WebUI reachability is restored.
+- Re-run native Tauri/WebKit service validation after Beelink endpoint or proxy
+  policy changes.
 
 ## Refresh Commands
 

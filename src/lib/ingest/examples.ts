@@ -1,4 +1,4 @@
-import { ingest, loadFromFile, loadFromUrl, COMPONENT_REGISTRY, type IngestRequest, type ParsedData } from './ingest'
+import { ingest, loadFromFile, loadFromUrl, COMPONENT_REGISTRY, type IngestRequest, type ParsedData } from './index'
 
 const EXAMPLES = {
   jsonMetrics: JSON.stringify({

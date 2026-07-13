@@ -1,21 +1,33 @@
 // sigil: REPAIR
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadCharonLiveSnapshot, type CharonLiveSnapshot } from '../../../lib/charonLive'
 
 export function useCharonLiveSnapshot(refreshIntervalMs = 5000) {
   const [snapshot, setSnapshot] = useState<CharonLiveSnapshot | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const pendingCount = useRef(0)
 
   const refresh = useCallback(async () => {
     try {
+      pendingCount.current += 1
       const nextSnapshot = await loadCharonLiveSnapshot()
-      setSnapshot(nextSnapshot)
-      setError(null)
+      pendingCount.current -= 1
+      if (!pendingCount.current) {
+        setSnapshot((current) => {
+          return Object.is(current, nextSnapshot) ? current : nextSnapshot
+        })
+        setError(null)
+      }
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Unknown Charon live snapshot failure')
+      pendingCount.current -= 1
+      if (!pendingCount.current) {
+        setError(loadError instanceof Error ? loadError.message : 'Unknown Charon live snapshot failure')
+      }
     } finally {
-      setIsLoading(false)
+      if (!pendingCount.current) {
+        setIsLoading(false)
+      }
     }
   }, [])
 

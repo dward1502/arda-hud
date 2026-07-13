@@ -29,9 +29,12 @@
     "src/main.tsx",
     "src/App.tsx",
     "src/vite-env.d.ts",
-    "src/lib/ardaSource.ts",
-    "src/lib/weathertop.ts",
-    "src/components/arda/**/*.tsx"
+    "src/lib/**/*",
+    "src/components/arda/**/*.tsx",
+    "src/components/kit/**/*.tsx",
+    "src/components/ui/**/*.tsx",
+    "src/components/hud/**/*.tsx",
+    "src/utils/**/*"
   ],
   "exclude": [
     "src/test",
